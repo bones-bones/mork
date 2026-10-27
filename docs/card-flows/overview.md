@@ -22,10 +22,11 @@ flowchart TD
     GRAVE_CHECK -->|no| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
     ADMIN_SAFEGUARD -->|no| ADM["DM admin to verify"]
     ADM --> POLL
+    ADMIN_SAFEGUARD -->|yes| PROMO["promote_from_submissions<br/>Hellfall + unapproved sheet"]
   end
 
   MAG -->|yes| VETO_FLOW
-  ADMIN_SAFEGUARD -->|yes| VETO_FLOW
+  PROMO --> VETO_FLOW
 
   subgraph veto["2 · Veto council"]
     VETO_FLOW["Post to #veto-polls"] --> H["Veto poll setup<br/>reactions + locked thread + hellpit"]
@@ -40,10 +41,15 @@ flowchart TD
   end
 
   subgraph persist["3 · Persistence"]
-    L --> Q[("Database (Unapproved)<br/>+ Hellfall postcard")]
-    M --> Q
+    L --> FIN["accept_card finalize<br/>set + accepted order · no 2nd postcard"]
+    M --> FIN
     GRAVE_ACCEPT --> Q
-    Q --> R["Manual mod copy → Database"]
-    R --> S["Search / Hellfall / print scripts"]
+    N --> ACC_ERR["accept_card + postcard<br/>(errata — no early promote)"]
+    FIN --> Q[("Hellfall catalog<br/>(postcard SoR)")]
+    ACC_ERR --> Q
+    FIN --> Q2[("Unapproved sheet<br/>optional dual-write")]
+    ACC_ERR --> Q2
+    Q --> S["Search / Hellfall / print scripts"]
+    Q2 -.->|"legacy export only"| S
   end
 ```
