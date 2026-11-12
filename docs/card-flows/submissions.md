@@ -41,12 +41,11 @@ flowchart TD
   GRAVE_CHECK -->|no| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
   ADMIN_SAFEGUARD -->|no| ADM["DM admin to verify"]
   ADM --> POLL
-  ADMIN_SAFEGUARD -->|yes| VP2["#veto-polls"]
-  VP2 --> HVP["Veto poll setup"]
-  VP --> HVP
+  ADMIN_SAFEGUARD -->|yes| PROMO["promote_from_submissions<br/>official in database"]
+  PROMO --> VP2["#veto-polls"]
+  VP2 --> HVP["Veto poll setup<br/>thread uuid: … line"]
   HVP --> ANN["#submissions-discussion + log"]
   ANN --> DEL2["Delete submission poll"]
-  GY --> DEL2
 ```
 
 
