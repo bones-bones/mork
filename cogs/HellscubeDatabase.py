@@ -187,7 +187,7 @@ class HellscubeDatabaseCog(commands.Cog):
         if not cell:
             await ctx.send("Unable to find the card... this shouldn't happen")
             return
-        currentRuling = cardSheetUnapproved.cell(cell.row, 8)
+        currentRuling = cardSheetUnapproved.cell(cell.row, 8).value or ""
 
         prefix = f"{currentRuling}\n" if currentRuling != "" else ""
         newRuling = f"{prefix}{ruling}- {ctx.author.name} {datetime.now(UTC).strftime('%Y-%m-%d')}"
