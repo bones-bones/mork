@@ -746,10 +746,9 @@ class LifecycleCog(commands.Cog):
                 allowed_sets: set[str] = set(getSetAndChildSets(hc9)) if hc9 else set()
                 if not allowed_sets:
                     allowed_sets = set(hc9_fallback)
-                allowed_sets.add(hc_constants.PL1)
                 if card.set not in allowed_sets:
                     await errata_channel.send(
-                        f"<@{message.author.id}>, only {hc_constants.CUBE_NAME} or {hc_constants.PL1} cards are allowed for errata."
+                        f"<@{message.author.id}>, only {hc_constants.CUBE_NAME} cards are allowed for errata."
                     )
                     await message.delete()
                     return
