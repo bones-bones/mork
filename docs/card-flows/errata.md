@@ -9,7 +9,7 @@
 ```mermaid
 flowchart TD
   subgraph submit["Submission"]
-    U["Line 1: card ID<br/>Body: errata description"] --> VAL{"ID exists<br/>set in HC9 family or PL1?"}
+    U["Line 1: card ID<br/>Body: errata description"] --> VAL{"ID exists<br/>set in HC9 family?"}
     VAL -->|no| STOP["Reject in-channel + delete"]
     VAL -->|yes| REP["Repost with DB image<br/>👍👎 + thread<br/>then delete original"]
   end
@@ -24,7 +24,7 @@ flowchart TD
   end
 ```
 
-Allowed sets are resolved via catalog set children of `CUBE_NAME` (`HC9`, `HC9_0`, `HC9_1`, …) plus `PL1`. Rejection pings go in `#errata-submissions` so the submitter sees them.
+Allowed sets are resolved via catalog set children of `CUBE_NAME` (`HC9`, `HC9_0`, `HC9_1`, …). `PL1` is not eligible for errata intake. Rejection pings go in `#errata-submissions` so the submitter sees them.
 
 Auto-promote scans the last **14 days**, up to **200 messages**.
 
