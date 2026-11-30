@@ -134,6 +134,8 @@ def card_list_channel_for_set(cardset: str) -> int:
             return hc_constants.NINE_CARD_LIST
         case "pl1":
             return hc_constants.PL1_CARD_LIST
+        case "xxx":
+            return hc_constants.XXX_CARD_LIST
         case "soh":
             return hc_constants.SOH_CARD_LIST
         case _:
