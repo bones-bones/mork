@@ -176,13 +176,9 @@ def _new_card_sheet_cells(
             )
         )
     if postcard_write is not None and postcard_write.hellfall_id:
-        cells.append(
-            Cell(row=index, col=_HELLFALL_ID_COL, value=postcard_write.hellfall_id)
-        )
+        cells.append(Cell(row=index, col=_HELLFALL_ID_COL, value=postcard_write.hellfall_id))
     if postcard_write is not None and postcard_write.oracle_id:
-        cells.append(
-            Cell(row=index, col=_ORACLE_ID_COL, value=postcard_write.oracle_id)
-        )
+        cells.append(Cell(row=index, col=_ORACLE_ID_COL, value=postcard_write.oracle_id))
     return cells
 
 
@@ -238,9 +234,7 @@ async def promote_card_to_database(
                 cardSheetUnapproved.find(existing_hcid, in_column=1) if existing_hcid else None
             )
             index = (
-                existing_row.row
-                if existing_row
-                else len(cardSheetUnapproved.get_all_values()) + 1
+                existing_row.row if existing_row else len(cardSheetUnapproved.get_all_values()) + 1
             )
         try:
             image_url, postcard_write = await _sync_postcard_from_bytes(
@@ -403,9 +397,7 @@ async def accept_card(
     via postcard here.
 
     If the card was vetoed, ``message_set_id`` is the set it was vetoed *from*, not HCV."""
-    set_id = (
-        (getVetoSetCode(message_set_id) or message_set_id) if wasVetoed else message_set_id
-    )
+    set_id = (getVetoSetCode(message_set_id) or message_set_id) if wasVetoed else message_set_id
     authorName = ";".join(resolve_authors(authorName))
     ext_match = re.search(r"(\.[^.]+)$", file.filename or "")
     os.makedirs("tempImages", exist_ok=True)
@@ -498,8 +490,7 @@ async def accept_card(
                         imageUrl = _image_url_from_catalog_hcid(finalize_hcid) or ""
                     if not imageUrl:
                         raise PostcardSyncError(
-                            f"missing image URL for hcid {finalize_hcid} "
-                            "(sheet row or catalog)"
+                            f"missing image URL for hcid {finalize_hcid} (sheet row or catalog)"
                         )
                     if dual_write:
                         cardSheetUnapproved.update_cells(

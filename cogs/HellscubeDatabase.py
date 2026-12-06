@@ -53,9 +53,7 @@ class HellscubeDatabaseCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        mappings_path = os.environ.get(
-            "USERNAME_MAPPINGS_PATH", "config/username_mappings.json"
-        )
+        mappings_path = os.environ.get("USERNAME_MAPPINGS_PATH", "config/username_mappings.json")
         if not load_username_mappings_from_file(mappings_path):
             usernameMappingSheet = databaseSheets.worksheet("Username Mappings")
             set_username_mappings(usernameMappingSheet.get_all_values()[1:])

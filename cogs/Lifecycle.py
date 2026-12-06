@@ -204,8 +204,10 @@ async def _check_errata_veto_threshold(bot: commands.Bot):
                 )
                 guild = cast(Guild, veto_message.guild)
 
-                thread = cast(Thread, guild.get_channel_or_thread(veto_message.id))
-                await thread.send("\n".join(parts[1:]))
+                thread = cast(Thread | None, guild.get_channel_or_thread(veto_message.id))
+                errata_body = "\n".join(parts[1:]).strip()
+                if thread and errata_body:
+                    await thread.send(errata_body)
 
             except Exception:
                 print("errata veto threshold:")

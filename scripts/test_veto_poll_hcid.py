@@ -34,9 +34,7 @@ class VetoPollPromotionRefTests(unittest.TestCase):
 
     def test_parses_legacy_numeric_hcid(self):
         self.assertEqual(
-            parse_hcid_from_veto_poll_messages(
-                ["https://discord.com/channels/1/2/3", "42069"]
-            ),
+            parse_hcid_from_veto_poll_messages(["https://discord.com/channels/1/2/3", "42069"]),
             "42069",
         )
 
