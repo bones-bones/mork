@@ -24,19 +24,19 @@ PL1_CARD_PILE = SetConfig(
     vc_threshold=2,
 )
 
-XXX_SET = SetConfig(
-    set_id=hc_constants.XXX,
-    card_list_channel=hc_constants.XXX_CARD_LIST,
+BAR_SET = SetConfig(
+    set_id=hc_constants.BAR,
+    card_list_channel=hc_constants.BAR_CARD_LIST,
     threshold=60,
     cooldown_hours=22,
     # Empty vc_mention_user_ids → hellpit pings @Veto Council (not Sultan/Rat).
     vc_threshold=5,
 )
 
-KNOWN_SET_CONFIGS: tuple[SetConfig, ...] = (HC9_1, PL1_CARD_PILE, XXX_SET)
+KNOWN_SET_CONFIGS: tuple[SetConfig, ...] = (HC9_1, PL1_CARD_PILE, BAR_SET)
 
 # Only one submission set is open at a time; switch when the community changes intake.
-ACTIVE_SUBMISSION_SET_CONFIG = XXX_SET
+ACTIVE_SUBMISSION_SET_CONFIG = BAR_SET
 
 SUBMISSIONS_INTAKE_CHANNEL = hc_constants.SUBMISSIONS_CHANNEL
 
