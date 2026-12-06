@@ -25,7 +25,7 @@ Each script starts with `import mork_repo_root`, which adds the repo root to `sy
 | `data/printable_qa_labels.json` | Human verdicts and notes for benchmark / harness ids |
 | `upload_fixed_fuckups_to_gcs.py` | Printable Fuckups fixed files → GCS + ``Is good?`` = ``Y - Fixed`` |
 | `bonus.py` | Small ad-hoc sheet range dump (edit indices in file as needed) |
-| `sync_hellfall_catalog_to_sheets.py` | Hellfall catalog → **unapproved** sheets only (`Database (Unapproved)`, `Tokens Database (Unapproved)`). Default dry-run; `--apply` fills empty cells + merges tags (col **V**). |
+| `sync_hellfall_catalog_to_sheets.py` | Hellfall catalog → **unapproved** sheets only (`Database (Unapproved)`, `Tokens Database (Unapproved)`). Default dry-run; `--apply` fills empty cells, replaces set codes, merges tags (col **V**). |
 
 ```bash
 python scripts/sync_hellfall_catalog_to_sheets.py

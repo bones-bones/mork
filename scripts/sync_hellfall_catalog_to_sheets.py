@@ -6,8 +6,8 @@ Tabs (default: both unapproved):
 
 Default is dry-run: prints HF→sheet diffs and what a reverse (sheet→HF) sync
 would change. Pass ``--apply`` to write HF→sheet: fill empty sheet cells from
-Hellfall, and merge tags into col V. Conflicting non-empty cells stay log-only
-unless ``--overwrite-conflicts``.
+Hellfall, merge tags into col V, and replace differing **set** codes. Other
+conflicting non-empty cells stay log-only unless ``--overwrite-conflicts``.
 
 Run from repo root::
 
@@ -417,13 +417,14 @@ def _diff_unapproved(
         overwrite_conflicts=ow,
     )
     # Database sheets: skip creators — sheet owns that column.
+    # Set codes: always allow HF→sheet replace on --apply (not gated on --overwrite-conflicts).
     _add_forward(
         fwd,
         field_name="set",
         col=UA_SET,
         current=_normalize_set(_cell(row, UA_SET)),
         proposed=_normalize_set(str(card.get("set") or "")),
-        overwrite_conflicts=ow,
+        overwrite_conflicts=True,
     )
     _add_forward(
         fwd,
@@ -537,13 +538,14 @@ def _diff_approved(
         proposed=str(card.get("image") or ""),
         overwrite_conflicts=ow,
     )
+    # Set codes: always allow HF→sheet replace on --apply (not gated on --overwrite-conflicts).
     _add_forward(
         fwd,
         field_name="set",
         col=AP_SET,
         current=_normalize_set(_cell(row, AP_SET)),
         proposed=_normalize_set(str(card.get("set") or "")),
-        overwrite_conflicts=ow,
+        overwrite_conflicts=True,
     )
 
     # Optional columns if headers present (may not exist on approved). Skip creators.
