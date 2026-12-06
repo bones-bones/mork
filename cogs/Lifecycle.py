@@ -63,7 +63,7 @@ from getters import (
 from handle_veto_post import handle_veto_post
 from hellfall_fetcher import cardsExist, getExactCard, getSearchFromServer
 from image_response_filename import filename_from_image_response
-from is_admin import can_instaerrata, is_admin, is_veto
+from is_admin import can_instaerrata, can_scube_lair_medal, is_admin, is_veto
 from is_mork import is_mork, is_reddit_mirror_author
 from post_card_images import post_card_images
 from reddit_devvit import (
@@ -449,7 +449,7 @@ class LifecycleCog(commands.Cog):
             if thread:
                 await thread.edit(archived=True)
 
-        # Scube Lair: admin medal reactions accept cards into set card lists
+        # Scube Lair: admin/Vizier medal reactions accept cards into set card lists
         if reaction.channel_id == hc_constants.SCUBE_LAIR_SUBMISSION_CHANNEL and str(
             reaction.emoji
         ) in (hc_constants.SCLAIR_FIRST_PLACE, hc_constants.SCLAIR_SECOND_PLACE):
@@ -464,7 +464,7 @@ class LifecycleCog(commands.Cog):
                     member = await guild.fetch_member(reaction.user_id)
                 except discord.NotFound:
                     return
-            if not is_admin(cast(Member, member)):
+            if not can_scube_lair_medal(cast(Member, member)):
                 return
             if get(message.reactions, emoji=hc_constants.ACCEPT):
                 return
