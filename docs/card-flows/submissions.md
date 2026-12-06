@@ -160,7 +160,7 @@ flowchart TD
 
 ## Scube Lair submission & acceptance
 
-**Entry:** `#scube-lair-submissions` · admin 🥇/🥈 reaction
+**Entry:** `#scube-lair-submissions` · admin or Vizier 🥇/🥈 reaction
 
 ```mermaid
 flowchart TD
@@ -170,13 +170,13 @@ flowchart TD
   NAME -->|no| NONAME["Scube lair discussion:<br/>include card name + image returned<br/>Post deleted"]
   NAME -->|yes| V["Mork adds 👍👎"]
   V --> THREAD["Public thread on submission<br/>(card name)"]
-  THREAD --> MED{"Admin reacts 🥇 or 🥈?"}
+  THREAD --> MED{"Admin or Vizier reacts 🥇 or 🥈?"}
   MED -->|no| WAIT["Community votes only"]
   MED -->|🥈| VETO["Accept as HCV.SCL → veto card list"]
   MED -->|🥇| TITLE{"First line has card name?"}
   TITLE -->|no| REJ["Reject acceptance<br/>(no ✅)"]
   TITLE -->|yes| PIN["Read Set: from pinned prompt"]
-  PIN -->|no set| NOSET["DM admin:<br/>no set found"]
+  PIN -->|no set| NOSET["DM reactor:<br/>no set found"]
   PIN -->|found| SL["Accept → secret lair channel"]
   VETO --> ACC["Mandatory Hellfall postcard<br/>(Hellfall uploads GCS)"]
   SL --> ACC
@@ -189,7 +189,7 @@ flowchart TD
 | **Missing image**     | No attachment                     | None (silent ignore)                         | Kept      |
 | **Valid submission**  | Attachment + card name on first line | 👍👎 + public discussion thread (card name) | Kept      |
 | **Missing card name** | Attachment present, empty/whitespace first line | Scube lair discussion channel: include card name + image returned | Deleted   |
-| **Missing set (gold)** | Admin 🥇, no pin or unparsable `Set:` on first pin | DM to admin | Kept      |
+| **Missing set (gold)** | Admin/Vizier 🥇, no pin or unparsable `Set:` on first pin | DM to reactor | Kept      |
 
 ---
 

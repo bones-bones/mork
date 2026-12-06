@@ -17,3 +17,7 @@ def is_veto(member: Member):
 
 def can_instaerrata(member: Member) -> bool:
     return is_admin(member) or member.get_role(hc_constants.INSTAERRATA_REVIEW) is not None
+
+
+def can_scube_lair_medal(member: Member) -> bool:
+    return is_admin(member) or member.get_role(hc_constants.VIZIER) is not None
