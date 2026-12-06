@@ -25,7 +25,7 @@ flowchart TD
   T2 -->|yes| COTD["HC6 card-of-the-day → Reddit (asyncpraw)"]
 ```
 
-Flag `REDDIT_COTD_VIA_DEVVIT=1` skips the hour-10 branch here; Devvit scheduler handles COTD instead (when `cardOfTheDayViaDevvit` app setting is on).
+Flag `REDDIT_COTD_VIA_DEVVIT=1` skips the hour-10 branch here; Devvit scheduler handles COTD instead (when `cardOfTheDayViaDevvit` app setting is on), using a bundled HC6 unique-prints JSON.
 
 Hour-4 gallery always runs here: Discord history → GCS stage → Devvit `/external/post-gallery` (default on; asyncpraw fallback on failure / multi-image 501).
 
@@ -113,8 +113,8 @@ On-demand: `!redditcatchup` / `!redditcatchup 0` in veto discussion is status-on
 | Immediate accept/veto | Devvit (optional) → asyncpraw fallback | Hellfall GCS URL or `tempImages/` |
 | Deferred batch (`> 5` cards) | Always `deferred_reddit/` backlog; catchup via Devvit `/external/post-card` when `REDDIT_DEFERRED_VIA_DEVVIT=1` + `image_url`, else asyncpraw | Hellfall GCS URL (manifest) or local files |
 | Daily gallery | Discord `#submissions` history → GCS stage → Devvit `/external/post-gallery` (default on; native multi-image 501 → asyncpraw fallback) |
-| Card of the day (Devvit) | Devvit scheduler when `REDDIT_COTD_VIA_DEVVIT=1` + app setting | Hellfall `GET /api/cards/search?q=set:HC6 unique:prints` |
-| Card of the day (legacy) | Lifecycle/asyncpraw when flag off | HC6 sheet image URL → temp file |
+| Card of the day (Devvit) | Devvit scheduler when `REDDIT_COTD_VIA_DEVVIT=1` + app setting | Bundled `mork-devvit/src/server/data/hc6-unique-prints.json` |
+| Card of the day (legacy) | Lifecycle/asyncpraw when flag off | Hellfall HC6 search → temp file |
 | Discord → Reddit reply | asyncpraw; optional Devvit when `REDDIT_REPLY_VIA_DEVVIT=1` (default off) | — |
 
 ---

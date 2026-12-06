@@ -1,19 +1,13 @@
 import { redis } from '@devvit/web/server';
 import type { CatalogCard } from '../shared/catalog.js';
 import {
-  COTD_HC6_SEARCH_QUERY,
   COTD_START_DATE,
   COTD_START_INDEX,
   DEFAULT_CARD_OF_THE_DAY_VIA_DEVVIT,
   DEFAULT_SUBREDDIT,
-  HELLFALL_COTD_ORIGIN,
-  HELLFALL_COTD_USER_AGENT,
 } from '../shared/constants.js';
-import {
-  getAppBooleanSetting,
-  getHellfallApiUrl,
-  getOfficialHcRedditFlair,
-} from './appSettings.js';
+import { getAppBooleanSetting, getOfficialHcRedditFlair } from './appSettings.js';
+import hc6UniquePrints from './data/hc6-unique-prints.json';
 import { submitImagePost } from './postCard.js';
 
 const LAST_RUN_KEY = 'cotd:lastDate';
@@ -44,33 +38,20 @@ function daysSinceStart(startDate: string): number {
   return Math.floor((todayUtc - startUtc) / (24 * 60 * 60 * 1000));
 }
 
-/** Build search URL matching Lifecycle.py `getSearchFromServer("set:HC6 unique:prints")`. */
-export function hellfallHc6SearchUrl(apiBase: string): string {
-  const base = apiBase.replace(/\/$/, '');
-  const params = new URLSearchParams({
-    q: COTD_HC6_SEARCH_QUERY,
-    format: 'json',
-  });
-  return `${base}/api/cards/search?${params.toString()}`;
-}
-
-export async function fetchHc6SearchCards(apiBase: string): Promise<CatalogCard[]> {
-  const url = hellfallHc6SearchUrl(apiBase);
-  const response = await fetch(url, {
-    headers: {
-      Origin: HELLFALL_COTD_ORIGIN,
-      'User-Agent': HELLFALL_COTD_USER_AGENT,
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`hellfall search failed: ${response.status} (${url})`);
+/**
+ * Load HC6 unique-prints list for COTD from the bundled snapshot.
+ * Hellfall search JSON shape `{ data: [...] }` or a bare array are both accepted.
+ */
+export function loadHc6Cards(
+  payload: HellfallSearchResponse | CatalogCard[] = hc6UniquePrints as HellfallSearchResponse,
+): CatalogCard[] {
+  if (Array.isArray(payload)) {
+    return payload;
   }
-
-  const body = (await response.json()) as HellfallSearchResponse;
-  if (!Array.isArray(body.data)) {
-    throw new Error('hellfall search missing data array');
+  if (!Array.isArray(payload.data)) {
+    throw new Error('cotd cards missing data array');
   }
-  return body.data;
+  return payload.data;
 }
 
 export function pickCardOfTheDay(cards: CatalogCard[]): CatalogCard | null {
@@ -96,9 +77,8 @@ export async function runCardOfTheDay(): Promise<CardOfTheDayResult> {
     return { skipped: true, reason: 'already_ran_today' };
   }
 
-  const hellfallApiUrl = await getHellfallApiUrl();
   const flairId = await getOfficialHcRedditFlair();
-  const hc6Cards = await fetchHc6SearchCards(hellfallApiUrl);
+  const hc6Cards = loadHc6Cards();
   const card = pickCardOfTheDay(hc6Cards);
   if (!card) {
     return { skipped: true, reason: 'no_card_for_today' };
