@@ -21,8 +21,9 @@ npx devvit install r/HellsCube hellscube-bridge@latest
 | Setting | Target | CLI |
 |---------|--------|-----|
 | `cardOfTheDayViaDevvit` | `true` | `printf 'true\n' \| npx devvit settings set cardOfTheDayViaDevvit` (code also defaults `true` when unset) |
-| `hellfallApiUrl` | Hellfall API base | optional; defaults to `https://api.skeleton.club` |
-| `catalogUrl` | unused (COTD uses search) | leftover |
+| `cotdCardsUrl` | unused | leftover; COTD uses bundled `hc6-unique-prints.json` |
+| `hellfallApiUrl` | unused | leftover |
+| `catalogUrl` | unused | leftover |
 | `officialHcRedditFlair` | Official HC UUID | `npx devvit settings set officialHcRedditFlair` (optional) |
 | `redditMirrorWebhookUrl` | Discord webhook | `npx devvit settings set redditMirrorWebhookUrl` (required for mirror) |
 | `redditMirrorViaDevvit` | `false` until cutover | `npx devvit settings set redditMirrorViaDevvit` → `true` when ready |

@@ -76,15 +76,20 @@
                 "label": "Bridge secret for /api/post-card (in-app only)",
                 "helpText": "External GCP callers use a managed App Token (devvit_at_…), not this setting."
             },
+            "cotdCardsUrl": {
+                "type": "string",
+                "label": "COTD HC6 cards JSON URL (unused)",
+                "helpText": "Unused. COTD loads bundled src/server/data/hc6-unique-prints.json."
+            },
             "catalogUrl": {
                 "type": "string",
                 "label": "Hellfall catalog URL (unused)",
-                "helpText": "Unused. COTD uses hellfallApiUrl + /api/cards/search."
+                "helpText": "Unused. COTD loads the bundled HC6 unique-prints snapshot."
             },
             "hellfallApiUrl": {
                 "type": "string",
-                "label": "Hellfall API base URL",
-                "helpText": "Base for COTD search (default https://api.skeleton.club). Must be HTTP-fetch allow-listed."
+                "label": "Hellfall API base URL (unused)",
+                "helpText": "Unused by COTD. Card list is bundled in the app."
             },
             "officialHcRedditFlair": {
                 "type": "string",
@@ -95,7 +100,7 @@
                 "type": "boolean",
                 "label": "Card of the day via Devvit",
                 "defaultValue": true,
-                "helpText": "Scheduler posts HC6 card-of-the-day via Hellfall search. Pair with REDDIT_COTD_VIA_DEVVIT=1 on the Discord bot."
+                "helpText": "Scheduler posts HC6 card-of-the-day from the bundled unique-prints JSON. Pair with REDDIT_COTD_VIA_DEVVIT=1 on the Discord bot."
             },
             "redditMirrorWebhookUrl": {
                 "type": "string",

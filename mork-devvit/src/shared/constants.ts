@@ -4,19 +4,18 @@ export const DEFAULT_SUBREDDIT = 'HellsCube';
 export const DEFAULT_OFFICIAL_HC_REDDIT_FLAIR =
   '5778f0e4-52c0-11eb-9a1d-0ebf18b4acab';
 
-/** @deprecated COTD uses Hellfall search; kept for leftover app setting. */
-export const DEFAULT_CATALOG_URL =
-  'https://storage.googleapis.com/hellfall-489004-hellfall-catalog/catalog.json';
-
-/** Matches Mork `HELLFALL_API_URL` / Lifecycle COTD search host. */
-export const DEFAULT_HELLFALL_API_URL = 'https://api.skeleton.club';
-
 /**
- * Caller identity for Hellfall `[cards/search]` logs.
- * Server-side fetch omits Origin unless set; this marks Devvit COTD.
+ * @deprecated COTD uses bundled `src/server/data/hc6-unique-prints.json`.
+ * Kept so leftover `cotdCardsUrl` / `catalogUrl` settings still resolve.
  */
-export const HELLFALL_COTD_ORIGIN = 'https://hellscube-bridge.devvit';
-export const HELLFALL_COTD_USER_AGENT = 'hellscube-bridge/cotd';
+export const DEFAULT_COTD_CARDS_URL =
+  'https://storage.googleapis.com/hellscube-images/cotd/hc6-unique-prints.json';
+
+/** @deprecated Unused; COTD loads the bundled HC6 snapshot. */
+export const DEFAULT_CATALOG_URL = DEFAULT_COTD_CARDS_URL;
+
+/** @deprecated COTD no longer calls Hellfall search from Devvit. */
+export const DEFAULT_HELLFALL_API_URL = 'https://api.skeleton.club';
 
 /** Matches `cogs/Lifecycle.py` card-of-the-day schedule. */
 export const COTD_START_DATE = '2025-11-26';
