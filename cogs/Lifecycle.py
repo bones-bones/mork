@@ -116,7 +116,7 @@ def card_list_channel_for_set(cardset: str) -> int:
         case "hlc" | "hc2" | "hc3" | "hc4":
             return hc_constants.SIX_ZERO_CARD_LIST
         case "hcv" | "hcv.scl":
-            return hc_constants.GRAVEYARD_CARD_LIST
+            return hc_constants.VETO_CARD_LIST
         case "hc6" | "hc6.0":
             return hc_constants.SIX_ZERO_CARD_LIST
         case "hc6.1":
