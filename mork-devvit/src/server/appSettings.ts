@@ -1,6 +1,6 @@
 import { settings } from '@devvit/web/server';
 import {
-  DEFAULT_CATALOG_URL,
+  DEFAULT_COTD_CARDS_URL,
   DEFAULT_HELLFALL_API_URL,
   DEFAULT_OFFICIAL_HC_REDDIT_FLAIR,
 } from '../shared/constants.js';
@@ -40,13 +40,21 @@ export async function getOfficialHcRedditFlair(): Promise<string> {
   return trimmed || DEFAULT_OFFICIAL_HC_REDDIT_FLAIR;
 }
 
-/** @deprecated Unused by COTD (search API); retained for existing installs. */
+/** @deprecated COTD uses bundled HC6 JSON; retained for leftover installs. */
+export async function getCotdCardsUrl(): Promise<string> {
+  const value = await settings.get<string>('cotdCardsUrl');
+  const trimmed = value?.trim();
+  return trimmed || DEFAULT_COTD_CARDS_URL;
+}
+
+/** @deprecated Alias of getCotdCardsUrl for leftover catalogUrl installs. */
 export async function getCatalogUrl(): Promise<string> {
   const value = await settings.get<string>('catalogUrl');
   const trimmed = value?.trim();
-  return trimmed || DEFAULT_CATALOG_URL;
+  return trimmed || (await getCotdCardsUrl());
 }
 
+/** @deprecated COTD uses bundled HC6 JSON; retained for existing installs. */
 export async function getHellfallApiUrl(): Promise<string> {
   const value = await settings.get<string>('hellfallApiUrl');
   const trimmed = value?.trim();
