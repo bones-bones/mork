@@ -17,9 +17,7 @@ flowchart TD
     REMINDER_CHECK -->|yes| REM["🕛 nearing-end ping"]
     REM --> POLL
     REMINDER_CHECK -->|no| POLL
-    CHK -->|yes| GRAVE_CHECK{"Admin 🪦 reacted?<br/>(HC9.1 only)"}
-    GRAVE_CHECK -->|yes| GRAVE_ACCEPT["accept → HCV graveyard"]
-    GRAVE_CHECK -->|no| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
+    CHK -->|yes| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
     ADMIN_SAFEGUARD -->|no| ADM["DM admin to verify"]
     ADM --> POLL
     ADMIN_SAFEGUARD -->|yes| PROMO["promote_from_submissions<br/>Hellfall + unapproved sheet"]
@@ -43,7 +41,6 @@ flowchart TD
   subgraph persist["3 · Persistence"]
     L --> FIN["accept_card finalize<br/>set + accepted order · no 2nd postcard"]
     M --> FIN
-    GRAVE_ACCEPT --> Q
     N --> ACC_ERR["accept_card + postcard<br/>(errata — no early promote)"]
     FIN --> Q[("Hellfall catalog<br/>(postcard SoR)")]
     ACC_ERR --> Q

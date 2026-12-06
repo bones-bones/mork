@@ -36,9 +36,7 @@ flowchart TD
   REMINDER_CHECK -->|yes| REM["🕛 nearing-end ping"]
   REM --> POLL
   REMINDER_CHECK -->|no| POLL
-  CHK -->|yes| GRAVE_CHECK{"Admin 🪦 reacted?<br/>(HC9.1 only)"}
-  GRAVE_CHECK -->|yes| GY["accept → HCV graveyard"]
-  GRAVE_CHECK -->|no| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
+  CHK -->|yes| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
   ADMIN_SAFEGUARD -->|no| ADM["DM admin to verify"]
   ADM --> POLL
   ADMIN_SAFEGUARD -->|yes| PROMO["promote_from_submissions<br/>official in database"]
@@ -95,7 +93,7 @@ Only **one** submission set is active at a time (`ACTIVE_SUBMISSION_SET_CONFIG` 
 
 | Set | Poll threshold | Cooldown | Notes |
 | --- | --- | --- | --- |
-| **HC9.1** | `SUBMISSIONS_THRESHOLD` | 22 scubusiness h | Graveyard 🪦 fast-track |
+| **HC9.1** | `SUBMISSIONS_THRESHOLD` | 22 scubusiness h | — |
 | **PL1** (active) | 30 | 4 scubusiness h | Hellpit VC users (not `@VETO_COUNCIL`) |
 
 Daily Reddit gallery picks recent Mork polls from `#submissions` Discord history (set-agnostic), stages them on GCS, and posts through Devvit. Switch the active config when the community moves intake to another set; veto / `!compileveto` accept into that set unless a legacy `Hellscube:` veto-polls prefix is present.
