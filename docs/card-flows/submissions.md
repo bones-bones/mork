@@ -26,8 +26,8 @@ flowchart TD
   CD -->|yes| X["#submissions-discussion:<br/>wait N hours + delete post"]
   CD -->|no| COOL["Write cooldown timestamp"]
   COOL --> DEL["Delete user post"]
-  DEL --> MAGIC{"Feeling lucky?"}
-  MAGIC -->|yes| VP["#veto-polls + discussion + log<br/>(no community poll)"]
+  DEL --> MAGIC{"Feeling lucky?<br/>or submitter is LLLLLL?"}
+  MAGIC -->|yes| VP["promote_from_submissions<br/>#veto-polls + discussion + log<br/>(no community poll)"]
   MAGIC -->|no| POLL["Mork reposts with 👍👎❌ + thread"]
 
   POLL --> LOOP["Background check · 5 min"]
@@ -75,7 +75,7 @@ flowchart TD
 | **`@` in title**         | `@` in first line                 | DM: no `@` allowed                           | Kept                       | Not written    |
 | **On cooldown**          | Submitted within 22 open hours (Tue/Sat Eastern excluded) | `#submissions-discussion`: wait message      | Deleted                    | Already active |
 | **Non-image attachment** | e.g. PDF attached                 | Poll created anyway                          | Deleted (reposted as poll) | Consumed       |
-| **Magic skip**           | 1/4001 roll                       | Straight to veto (no poll)                   | Deleted                    | Consumed       |
+| **Magic skip**           | 1/4001 roll, or submitter is LLLLLL (temp test) | `promote_from_submissions` → veto (no poll) | Deleted                    | Consumed       |
 
 **Closed day:** Checked first. Non-admin posts in `#submissions` on Tuesday or Saturday (US Eastern) are deleted. Admins bypass the closed-day gate (same as cooldown). Cooldown timestamps are not written on closed days for blocked posts, and elapsed wait time ignores those days. At the start of each closed day Mork posts `@here THE GATES OF HELL ARE CLOSED` in `#submissions` and `#submissions-discussion`; at the start of Wednesday and Sunday (US Eastern) Mork posts `@here THE GATES OF HELL HAVE OPENED` in those channels.
 
