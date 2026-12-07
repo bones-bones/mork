@@ -124,9 +124,7 @@ async def intake_submission_post(
             filename=attachment_filename,
         )
         magic_reason = "llllll" if message.author.id == hc_constants.LLLLLL else "true"
-        logContent = (
-            f"{acceptContent}, message id: {message.id}, upvotes: 0, downvotes: 0, magic: {magic_reason}"
-        )
+        logContent = f"{acceptContent}, message id: {message.id}, upvotes: 0, downvotes: 0, magic: {magic_reason}"
         await acceptedChannel.send(content=f"✨✨ {acceptContent} ✨✨")
         await acceptedChannel.send(content="", file=file)
         await logChannel.send(content=logContent, file=copy2)
