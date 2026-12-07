@@ -93,16 +93,15 @@ async def intake_submission_post(
             f"{message.author.id}—{datetime.now(tz=UTC).strftime('%Y-%m-%dT%H:%M:%S%z')}\n"
         )
 
-    file = await message.attachments[0].to_file()
+    attachment = message.attachments[0]
+    attachment_data = await attachment.read()
+    attachment_filename = attachment.filename or "card.png"
     # Temporary test: LLLLLL submissions skip the community poll and promote at intake.
     auto_promote = reasonable_card() or message.author.id == hc_constants.LLLLLL
     if auto_promote:
         acceptedChannel = getSubmissionDiscussionChannel(bot)
         logChannel = getMorkSubmissionsLoggingChannel(bot)
         acceptContent = f"{card_name} by {author} was accepted"
-        attachment = message.attachments[0]
-        attachment_data = await attachment.read()
-        attachment_filename = attachment.filename or "card.png"
         try:
             await promote_from_submissions(
                 bot=bot,
@@ -117,23 +116,56 @@ async def intake_submission_post(
                 vc_mention_user_ids=config.vc_mention_user_ids,
             )
         except Exception as e:
+            # Never leave the original #submissions post hanging after a failed promote.
             print(f"auto_promote promote_from_submissions failed: {e}")
+            await acceptedChannel.send(
+                content=(
+                    f"<@{message.author.id}> auto-promote failed for **{card_name}** "
+                    f"(`{e}`). Original submission removed — please resubmit."
+                ),
+                file=discord.File(
+                    fp=io.BytesIO(attachment_data),
+                    filename=attachment_filename,
+                ),
+            )
+            try:
+                await message.delete()
+            except discord.NotFound:
+                pass
             return
-        copy2 = discord.File(
-            fp=io.BytesIO(attachment_data),
-            filename=attachment_filename,
-        )
         magic_reason = "llllll" if message.author.id == hc_constants.LLLLLL else "true"
         logContent = f"{acceptContent}, message id: {message.id}, upvotes: 0, downvotes: 0, magic: {magic_reason}"
         await acceptedChannel.send(content=f"✨✨ {acceptContent} ✨✨")
-        await acceptedChannel.send(content="", file=file)
-        await logChannel.send(content=logContent, file=copy2)
+        await acceptedChannel.send(
+            content="",
+            file=discord.File(
+                fp=io.BytesIO(attachment_data),
+                filename=attachment_filename,
+            ),
+        )
+        await logChannel.send(
+            content=logContent,
+            file=discord.File(
+                fp=io.BytesIO(attachment_data),
+                filename=attachment_filename,
+            ),
+        )
     else:
         contentMessage = f"{card_name} by {author}"
-        sent_message = await message.channel.send(content=contentMessage, file=file)
+        sent_message = await message.channel.send(
+            content=contentMessage,
+            file=discord.File(
+                fp=io.BytesIO(attachment_data),
+                filename=attachment_filename,
+            ),
+        )
         await sent_message.add_reaction(hc_constants.VOTE_UP)
         await sent_message.add_reaction(hc_constants.VOTE_DOWN)
         await sent_message.add_reaction(hc_constants.DELETE)
 
         await sent_message.create_thread(name=card_name[0:99])
-    await message.delete()
+    try:
+        await message.delete()
+    except discord.NotFound:
+        # Original may already be gone (manual delete / race while postcard was slow).
+        pass
