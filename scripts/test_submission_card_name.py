@@ -64,9 +64,11 @@ class OversizedCardImageMessageTests(unittest.TestCase):
     def test_rejects_over_limit(self):
         msg = oversized_card_image_message(123, 11 * 1024 * 1024)
         self.assertIsNotNone(msg)
-        self.assertIn("<@123>", msg)
-        self.assertIn("11.0 MB", msg)
-        self.assertIn("10 MB", msg)
+        self.assertEqual(
+            msg,
+            "<@123>, this file is too big yo. it's 11.0 MB, "
+            "please keep it under 10 MB. if you have a good reason, petition LLLLLL",
+        )
 
 
 if __name__ == "__main__":

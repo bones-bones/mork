@@ -12,8 +12,8 @@ def oversized_card_image_message(
     size_mb = size_bytes / (1024 * 1024)
     max_mb = max_bytes // (1024 * 1024)
     return (
-        f"<@{author_id}>, your card image is too large ({size_mb:.1f} MB). "
-        f"Please keep card images under {max_mb} MB."
+        f"<@{author_id}>, this file is too big yo. it's {size_mb:.1f} MB, "
+        f"please keep it under {max_mb} MB. if you have a good reason, petition LLLLLL"
     )
 
 
