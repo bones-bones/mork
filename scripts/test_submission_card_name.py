@@ -1,6 +1,11 @@
 import unittest
 
-from get_card_message import get_card_message, parseCardNameAndAuthor, submission_card_name
+from get_card_message import (
+    get_card_message,
+    oversized_card_image_message,
+    parseCardNameAndAuthor,
+    submission_card_name,
+)
 
 
 class SubmissionCardNameTests(unittest.TestCase):
@@ -50,6 +55,18 @@ class ParseCardNameAndAuthorTests(unittest.TestCase):
             parseCardNameAndAuthor("Attack by Surprise by Bob"),
             ("Attack by Surprise", "Bob"),
         )
+
+
+class OversizedCardImageMessageTests(unittest.TestCase):
+    def test_allows_at_or_under_limit(self):
+        self.assertIsNone(oversized_card_image_message(123, 10 * 1024 * 1024))
+
+    def test_rejects_over_limit(self):
+        msg = oversized_card_image_message(123, 11 * 1024 * 1024)
+        self.assertIsNotNone(msg)
+        self.assertIn("<@123>", msg)
+        self.assertIn("11.0 MB", msg)
+        self.assertIn("10 MB", msg)
 
 
 if __name__ == "__main__":

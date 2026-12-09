@@ -57,6 +57,8 @@ GATES_STATE_FILE = "../mork-gates-state"
 
 # Errata channel: if upvotes - downvotes >= this, add checkmark and post to veto-polls.
 ERRATA_VETO_THRESHOLD = 20
+
+MAX_CARD_IMAGE_BYTES = 10 * 1024 * 1024
 # Channel to scan for errata messages that hit the threshold (used by lifecycle loop).
 
 VETO_DISCUSSION_CHANNEL = 798690594029305856

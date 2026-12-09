@@ -15,7 +15,7 @@ from discord.ext import commands
 import hc_constants
 from accept_card import promote_from_submissions
 from cogs.lifecycle.submissions_closed import is_submissions_closed
-from get_card_message import submission_card_name
+from get_card_message import oversized_card_image_message, submission_card_name
 from getters import (
     getMorkSubmissionsLoggingChannel,
     getSubmissionDiscussionChannel,
@@ -45,6 +45,12 @@ async def intake_submission_post(
         return
 
     if len(message.attachments) == 0:
+        return
+
+    oversized_msg = oversized_card_image_message(message.author.id, message.attachments[0].size)
+    if oversized_msg:
+        await getSubmissionDiscussionChannel(bot).send(oversized_msg)
+        await message.delete()
         return
 
     split_string = message.content.split("\n")
