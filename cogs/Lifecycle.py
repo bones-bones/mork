@@ -93,6 +93,7 @@ from shared_vars import googleClient, intents
 from submissions.check_masterpiece_submissions import check_masterpiece_submissions
 from submissions.intake_submission import intake_submission_post
 from submissions.token_submissions import checkTokenSubmissions
+from utils import attachment_to_file_with_retry
 
 load_dotenv()
 
@@ -478,7 +479,7 @@ class LifecycleCog(commands.Cog):
                 else hc_constants.SECRET_LAIR
             )
 
-            file = await message.attachments[0].to_file()
+            file = await attachment_to_file_with_retry(message.attachments[0])
             dbname, card_author = card_name_and_author_from_scube_lair_message(
                 message.content, message.author.name
             )
@@ -933,7 +934,7 @@ class LifecycleCog(commands.Cog):
 
         for messageEntry in acceptedCardMessages:
             print(f"cvA processing {messageEntry.content}")
-            file = await messageEntry.attachments[0].to_file()
+            file = await attachment_to_file_with_retry(messageEntry.attachments[0])
             acceptanceMessage = messageEntry.content
             # consider putting most of this into accept_card
             # errata format: first line "cardname by author", second line "Errata: card_id"
@@ -998,7 +999,7 @@ class LifecycleCog(commands.Cog):
                 await thread.edit(archived=True)
 
         for messageEntry in vetoCardMessages:
-            file = await messageEntry.attachments[0].to_file()
+            file = await attachment_to_file_with_retry(messageEntry.attachments[0])
 
             print(f"cvV processing {messageEntry.content}")
 
@@ -1184,7 +1185,7 @@ class LifecycleCog(commands.Cog):
 
         await accept_card(
             bot=self.bot,
-            file=await file.to_file(),
+            file=await attachment_to_file_with_retry(file),
             cardMessage=cardMessage,
             cardName=dbname,
             authorName=card_author,
