@@ -46,7 +46,12 @@ from deferred_reddit import (
     list_pending_deferred_posts,
     process_deferred_reddit_posts,
 )
-from get_card_message import get_card_message, parseCardNameAndAuthor, submission_card_name
+from get_card_message import (
+    get_card_message,
+    oversized_card_image_message,
+    parseCardNameAndAuthor,
+    submission_card_name,
+)
 from get_veto_polls_results import (
     VetoPollResults,
     get_veto_polls_results,
@@ -587,6 +592,13 @@ class LifecycleCog(commands.Cog):
             case hc_constants.SCUBE_LAIR_SUBMISSION_CHANNEL:
                 if len(message.attachments) == 0:
                     return
+                oversized_msg = oversized_card_image_message(
+                    message.author.id, message.attachments[0].size
+                )
+                if oversized_msg:
+                    await getScubeLairDiscussionChannel(self.bot).send(oversized_msg)
+                    await message.delete()
+                    return
                 if not submission_card_name(message.content):
                     discussionChannel = getScubeLairDiscussionChannel(self.bot)
                     file = await message.attachments[0].to_file()
@@ -651,6 +663,13 @@ class LifecycleCog(commands.Cog):
 
             case hc_constants.TOKEN_SUBMISSIONS:
                 if len(message.attachments) == 0:
+                    return
+                oversized_msg = oversized_card_image_message(
+                    message.author.id, message.attachments[0].size
+                )
+                if oversized_msg:
+                    await getSubmissionDiscussionChannel(self.bot).send(oversized_msg)
+                    await message.delete()
                     return
                 wholeMessage = message.content.split("\n")
                 submissionDiscussion = getSubmissionDiscussionChannel(self.bot)
@@ -1135,6 +1154,11 @@ class LifecycleCog(commands.Cog):
             return
 
         file = ctx.message.attachments[0]
+
+        oversized_msg = oversized_card_image_message(ctx.author.id, file.size)
+        if oversized_msg:
+            await ctx.send(oversized_msg)
+            return
 
         if not file.content_type or not file.content_type.startswith("image/"):
             await ctx.send("The attached file must be an image.")
