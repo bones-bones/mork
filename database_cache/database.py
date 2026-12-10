@@ -3,7 +3,14 @@ from typing import Any
 
 from database_cache.database_utils import fixName
 from database_cache.get_closest_name import get_closest_name
-from database_cache.setHandling import SetCode, splitCardName
+from database_cache.setHandling import (
+    SetCode,
+    allSetsList,
+    getAcceptedOrderSet,
+    getSet,
+    isSetCode,
+    splitCardName,
+)
 
 
 @dataclass
@@ -68,6 +75,9 @@ class SearchCard:
     base_tags: list[str] | None
     oracle_text: str
     card_faces: list[dict[str, Any]] | None
+    frame: str | None = None
+    frame_effects: list[str] | None = None
+    date: str | None = None
 
     def __init__(self, **kwargs):
         # Only assign fields that exist, since python will throw a fit otherwise
@@ -135,6 +145,39 @@ def build_database(serverJSON: dict[str, dict[str, Any]]):
     )
 
 
+def _has_masterpiece_effect(effects: Any) -> bool:
+    return isinstance(effects, list) and any(
+        isinstance(effect, str) and effect.lower() == "masterpiece" for effect in effects
+    )
+
+
+def _is_masterpiece(card: SearchCard) -> bool:
+    cur_set = getSet(card.set) if card.set else None
+    if cur_set and cur_set.set_type == "masterpiece":
+        return True
+    if _has_masterpiece_effect(card.frame_effects):
+        return True
+    if card.card_faces:
+        return any(_has_masterpiece_effect(face.get("frame_effects")) for face in card.card_faces)
+    return False
+
+
+def _date_sort_key(card: SearchCard) -> tuple[int, str]:
+    if isinstance(card.date, str) and card.date:
+        return (0, card.date)
+    return (1, "")
+
+
+def _set_order_sort_key(card: SearchCard) -> int:
+    if not card.set:
+        return 10**9
+    code = getAcceptedOrderSet(card.set) if isSetCode(card.set) else card.set
+    try:
+        return allSetsList.index(code)
+    except ValueError:
+        return 10**9
+
+
 def _accepted_order_sort_key(card: SearchCard) -> tuple[int, str]:
     accepted_order = str(card.accepted_order or "")
     return (
@@ -143,10 +186,23 @@ def _accepted_order_sort_key(card: SearchCard) -> tuple[int, str]:
     )
 
 
+def _oldest_sort_key(
+    card: SearchCard,
+) -> tuple[bool, tuple[int, str], int, tuple[int, str]]:
+    return (
+        _is_masterpiece(card),
+        _date_sort_key(card),
+        _set_order_sort_key(card),
+        _accepted_order_sort_key(card),
+    )
+
+
 def _oldest_id_for_lookup(lookup: LookupCard) -> str:
     all_ids: set[str] = {lookup.defaultId}
     for id_list in lookup.setMap.values():
         all_ids.update(id_list)
+    for num_map in lookup.setNumMap.values():
+        all_ids.update(num_map.values())
 
     default_card = idMap.get(lookup.defaultId)
     if not default_card:
@@ -161,7 +217,7 @@ def _oldest_id_for_lookup(lookup: LookupCard) -> str:
     if not candidates:
         return lookup.defaultId
 
-    return min(candidates, key=lambda card_id: _accepted_order_sort_key(idMap[card_id]))
+    return min(candidates, key=lambda card_id: _oldest_sort_key(idMap[card_id]))
 
 
 def _get_id_by_set_and_num(
