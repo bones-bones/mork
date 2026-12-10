@@ -31,8 +31,8 @@ flowchart TD
   MAGIC -->|no| POLL["Mork reposts with 👍👎❌ + thread"]
 
   POLL --> LOOP["Background check · 5 min"]
-  LOOP --> CHK{"Mork poll:<br/>up − down ≥ threshold<br/>(PL1 = 30)<br/>age ≥ 1 day?"}
-  CHK -->|no| REMINDER_CHECK{"margin ≥ threshold−10<br/>(PL1 = 20)<br/>age ≥ 5.5 d"}
+  LOOP --> CHK{"Mork poll:<br/>up − down ≥ threshold<br/>(BAR = 60)<br/>age ≥ 1 day?"}
+  CHK -->|no| REMINDER_CHECK{"margin ≥ threshold−10<br/>(BAR = 50)<br/>age ≥ 5.5 d"}
   REMINDER_CHECK -->|yes| REM["🕛 nearing-end ping"]
   REM --> POLL
   REMINDER_CHECK -->|no| POLL
@@ -89,12 +89,14 @@ flowchart TD
 
 ## Alternate submission sets (e.g. card pile **PL1**)
 
-Only **one** submission set is active at a time (`ACTIVE_SUBMISSION_SET_CONFIG` in `set_configs.py`; currently **PL1**). Intake is always plain `CardName by @author` in `#submissions` — same format as HC9.1, no line prefix. `!wait` reports that active set's cooldown hours.
+Only **one** submission set is active at a time (`ACTIVE_SUBMISSION_SET_CONFIG` in `set_configs.py`; currently **BAR**). Intake is always plain `CardName by @author` in `#submissions` — same format as HC9.1, no line prefix. `!wait` reports that active set's cooldown hours.
 
 | Set | Poll threshold | Cooldown | Notes |
 | --- | --- | --- | --- |
-| **HC9.1** | `SUBMISSIONS_THRESHOLD` | 22 scubusiness h | — |
-| **PL1** (active) | 30 | 4 scubusiness h | Hellpit VC users (not `@VETO_COUNCIL`) |
+| **HC9.1** | 60 | 22 scubusiness h | Graveyard 🪦 fast-track |
+| **PL1** | 30 | 4 scubusiness h | Hellpit VC users (not `@VETO_COUNCIL`); veto threshold 2 |
+| **BAR** (active) | 60 | 22 scubusiness h | `@VETO_COUNCIL` hellpit pings; veto threshold 5 |
+
 
 Daily Reddit gallery picks recent Mork polls from `#submissions` Discord history (set-agnostic), stages them on GCS, and posts through Devvit. Switch the active config when the community moves intake to another set; veto / `!compileveto` accept into that set unless a legacy `Hellscube:` veto-polls prefix is present.
 
