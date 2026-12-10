@@ -94,11 +94,6 @@ async def intake_submission_post(
                         )
                         await message.delete()
                         return
-    async with aiofiles.open(state_file, "a") as file:
-        await file.write(
-            f"{message.author.id}—{datetime.now(tz=UTC).strftime('%Y-%m-%dT%H:%M:%S%z')}\n"
-        )
-
     file = await message.attachments[0].to_file()
     # Temporary test: LLLLLL submissions skip the community poll and promote at intake.
     auto_promote = reasonable_card() or message.author.id == hc_constants.LLLLLL
@@ -136,10 +131,26 @@ async def intake_submission_post(
         await logChannel.send(content=logContent, file=copy2)
     else:
         contentMessage = f"{card_name} by {author}"
-        sent_message = await message.channel.send(content=contentMessage, file=file)
+        try:
+            sent_message = await message.channel.send(content=contentMessage, file=file)
+        except discord.HTTPException as e:
+            if e.status == 413 or e.code == 40005:
+                size_mb = message.attachments[0].size / (1024 * 1024)
+                await getSubmissionDiscussionChannel(bot).send(
+                    f"<@{message.author.id}>, this file is too big yo ({size_mb:.1f} MB) "
+                    "for Discord to upload."
+                )
+                await message.delete()
+                return
+            raise
         await sent_message.add_reaction(hc_constants.VOTE_UP)
         await sent_message.add_reaction(hc_constants.VOTE_DOWN)
         await sent_message.add_reaction(hc_constants.DELETE)
 
         await sent_message.create_thread(name=card_name[0:99])
+
+    async with aiofiles.open(state_file, "a") as state_fh:
+        await state_fh.write(
+            f"{message.author.id}—{datetime.now(tz=UTC).strftime('%Y-%m-%dT%H:%M:%S%z')}\n"
+        )
     await message.delete()
