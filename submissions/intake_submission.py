@@ -135,11 +135,14 @@ async def intake_submission_post(
             sent_message = await message.channel.send(content=contentMessage, file=file)
         except discord.HTTPException as e:
             if e.status == 413 or e.code == 40005:
-                size_mb = message.attachments[0].size / (1024 * 1024)
-                await getSubmissionDiscussionChannel(bot).send(
-                    f"<@{message.author.id}>, this file is too big yo ({size_mb:.1f} MB) "
-                    "for Discord to upload."
+                size_bytes = message.attachments[0].size
+                oversized_msg = oversized_card_image_message(
+                    message.author.id,
+                    size_bytes,
+                    max_bytes=min(hc_constants.MAX_CARD_IMAGE_BYTES, max(0, size_bytes - 1)),
                 )
+                if oversized_msg:
+                    await getSubmissionDiscussionChannel(bot).send(oversized_msg)
                 await message.delete()
                 return
             raise

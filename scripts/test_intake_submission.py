@@ -16,6 +16,11 @@ if "accept_card" not in sys.modules:
     _stub_accept_card.promote_from_submissions = AsyncMock()
     sys.modules["accept_card"] = _stub_accept_card
 
+if "is_mork" not in sys.modules:
+    _stub_is_mork = ModuleType("is_mork")
+    _stub_is_mork.reasonable_card = MagicMock(return_value=False)
+    sys.modules["is_mork"] = _stub_is_mork
+
 from submissions.intake_submission import intake_submission_post
 
 
@@ -83,7 +88,9 @@ class IntakeSubmissionTimerTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertFalse(os.path.exists(self.state_file))
         self.discussion_channel.send.assert_awaited_once()
-        self.assertIn("too big", self.discussion_channel.send.call_args.args[0])
+        sent_text = self.discussion_channel.send.call_args.args[0]
+        self.assertIn("this file is too big yo", sent_text)
+        self.assertIn("petition LLLLLL", sent_text)
         msg.delete.assert_awaited_once()
 
     async def test_discord_413_does_not_record_cooldown_timer(self):
@@ -109,7 +116,9 @@ class IntakeSubmissionTimerTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertFalse(os.path.exists(self.state_file))
         self.discussion_channel.send.assert_awaited_once()
-        self.assertIn("too big", self.discussion_channel.send.call_args.args[0])
+        sent_text = self.discussion_channel.send.call_args.args[0]
+        self.assertIn("this file is too big yo", sent_text)
+        self.assertIn("petition LLLLLL", sent_text)
         msg.delete.assert_awaited_once()
 
     async def test_valid_submission_records_cooldown_timer(self):
