@@ -7,7 +7,6 @@ from database_cache.setHandling import (
     SetCode,
     allSetsList,
     getAcceptedOrderSet,
-    getSet,
     isSetCode,
     splitCardName,
 )
@@ -75,8 +74,6 @@ class SearchCard:
     base_tags: list[str] | None
     oracle_text: str
     card_faces: list[dict[str, Any]] | None
-    frame: str | None = None
-    frame_effects: list[str] | None = None
     date: str | None = None
 
     def __init__(self, **kwargs):
@@ -145,23 +142,6 @@ def build_database(serverJSON: dict[str, dict[str, Any]]):
     )
 
 
-def _has_masterpiece_effect(effects: Any) -> bool:
-    return isinstance(effects, list) and any(
-        isinstance(effect, str) and effect.lower() == "masterpiece" for effect in effects
-    )
-
-
-def _is_masterpiece(card: SearchCard) -> bool:
-    cur_set = getSet(card.set) if card.set else None
-    if cur_set and cur_set.set_type == "masterpiece":
-        return True
-    if _has_masterpiece_effect(card.frame_effects):
-        return True
-    if card.card_faces:
-        return any(_has_masterpiece_effect(face.get("frame_effects")) for face in card.card_faces)
-    return False
-
-
 def _date_sort_key(card: SearchCard) -> tuple[int, str]:
     if isinstance(card.date, str) and card.date:
         return (0, card.date)
@@ -188,9 +168,8 @@ def _accepted_order_sort_key(card: SearchCard) -> tuple[int, str]:
 
 def _oldest_sort_key(
     card: SearchCard,
-) -> tuple[bool, tuple[int, str], int, tuple[int, str]]:
+) -> tuple[tuple[int, str], int, tuple[int, str]]:
     return (
-        _is_masterpiece(card),
         _date_sort_key(card),
         _set_order_sort_key(card),
         _accepted_order_sort_key(card),
