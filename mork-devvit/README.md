@@ -44,7 +44,7 @@ Use the subreddit **t5 id without the `t5_` prefix** (e.g. `t5_21otlg` → `21ot
 
 ## Card of the day (scheduler)
 
-Daily HC6 post at **10:00 UTC** via Devvit Scheduler when enabled. Uses Hellfall `GET /api/cards/search?q=set:HC6 unique:prints` (same query as Lifecycle), not the full GCS catalog.
+Daily HC6 post at **10:00 UTC** via Devvit Scheduler when enabled. Uses a bundled HC6 unique-prints JSON (`src/server/data/hc6-unique-prints.json`) so Devvit does not need to fetch Hellfall or GCS for the card list.
 
 **Flag (pair with Discord):**
 

@@ -26,8 +26,8 @@ flowchart TD
   CD -->|yes| X["#submissions-discussion:<br/>wait N hours + delete post"]
   CD -->|no| COOL["Write cooldown timestamp"]
   COOL --> DEL["Delete user post"]
-  DEL --> MAGIC{"Feeling lucky?"}
-  MAGIC -->|yes| VP["#veto-polls + discussion + log<br/>(no community poll)"]
+  DEL --> MAGIC{"Feeling lucky?<br/>or submitter is LLLLLL?"}
+  MAGIC -->|yes| VP["promote_from_submissions<br/>#veto-polls + discussion + log<br/>(no community poll)"]
   MAGIC -->|no| POLL["Mork reposts with 👍👎❌ + thread"]
 
   POLL --> LOOP["Background check · 5 min"]
@@ -36,17 +36,14 @@ flowchart TD
   REMINDER_CHECK -->|yes| REM["🕛 nearing-end ping"]
   REM --> POLL
   REMINDER_CHECK -->|no| POLL
-  CHK -->|yes| GRAVE_CHECK{"Admin 🪦 reacted?<br/>(HC9.1 only)"}
-  GRAVE_CHECK -->|yes| GY["accept → HCV graveyard"]
-  GRAVE_CHECK -->|no| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
+  CHK -->|yes| ADMIN_SAFEGUARD{"Admin 👍 among upvotes<br/>or downvotes ≠ 1?"}
   ADMIN_SAFEGUARD -->|no| ADM["DM admin to verify"]
   ADM --> POLL
-  ADMIN_SAFEGUARD -->|yes| VP2["#veto-polls"]
-  VP2 --> HVP["Veto poll setup"]
-  VP --> HVP
+  ADMIN_SAFEGUARD -->|yes| PROMO["promote_from_submissions<br/>official in database"]
+  PROMO --> VP2["#veto-polls"]
+  VP2 --> HVP["Veto poll setup<br/>thread uuid: … line"]
   HVP --> ANN["#submissions-discussion + log"]
   ANN --> DEL2["Delete submission poll"]
-  GY --> DEL2
 ```
 
 
@@ -78,7 +75,7 @@ flowchart TD
 | **`@` in title**         | `@` in first line                 | DM: no `@` allowed                           | Kept                       | Not written    |
 | **On cooldown**          | Submitted within 22 open hours (Tue/Sat Eastern excluded) | `#submissions-discussion`: wait message      | Deleted                    | Already active |
 | **Non-image attachment** | e.g. PDF attached                 | Poll created anyway                          | Deleted (reposted as poll) | Consumed       |
-| **Magic skip**           | 1/4001 roll                       | Straight to veto (no poll)                   | Deleted                    | Consumed       |
+| **Magic skip**           | 1/4001 roll, or submitter is LLLLLL (temp test) | `promote_from_submissions` → veto (no poll) | Deleted                    | Consumed       |
 
 **Closed day:** Checked first. Non-admin posts in `#submissions` on Tuesday or Saturday (US Eastern) are deleted. Admins bypass the closed-day gate (same as cooldown). Cooldown timestamps are not written on closed days for blocked posts, and elapsed wait time ignores those days. At the start of each closed day Mork posts `@here THE GATES OF HELL ARE CLOSED` in `#submissions` and `#submissions-discussion`; at the start of Wednesday and Sunday (US Eastern) Mork posts `@here THE GATES OF HELL HAVE OPENED` in those channels.
 
@@ -99,6 +96,7 @@ Only **one** submission set is active at a time (`ACTIVE_SUBMISSION_SET_CONFIG` 
 | **HC9.1** | 60 | 22 scubusiness h | Graveyard 🪦 fast-track |
 | **PL1** | 30 | 4 scubusiness h | Hellpit VC users (not `@VETO_COUNCIL`); veto threshold 2 |
 | **BAR** (active) | 60 | 22 scubusiness h | `@VETO_COUNCIL` hellpit pings; veto threshold 5 |
+
 
 Daily Reddit gallery picks recent Mork polls from `#submissions` Discord history (set-agnostic), stages them on GCS, and posts through Devvit. Switch the active config when the community moves intake to another set; veto / `!compileveto` accept into that set unless a legacy `Hellscube:` veto-polls prefix is present.
 
@@ -161,7 +159,7 @@ flowchart TD
 
 ## Scube Lair submission & acceptance
 
-**Entry:** `#scube-lair-submissions` · admin 🥇/🥈 reaction
+**Entry:** `#scube-lair-submissions` · admin or Vizier 🥇/🥈 reaction
 
 ```mermaid
 flowchart TD
@@ -171,13 +169,13 @@ flowchart TD
   NAME -->|no| NONAME["Scube lair discussion:<br/>include card name + image returned<br/>Post deleted"]
   NAME -->|yes| V["Mork adds 👍👎"]
   V --> THREAD["Public thread on submission<br/>(card name)"]
-  THREAD --> MED{"Admin reacts 🥇 or 🥈?"}
+  THREAD --> MED{"Admin or Vizier reacts 🥇 or 🥈?"}
   MED -->|no| WAIT["Community votes only"]
   MED -->|🥈| VETO["Accept as HCV.SCL → veto card list"]
   MED -->|🥇| TITLE{"First line has card name?"}
   TITLE -->|no| REJ["Reject acceptance<br/>(no ✅)"]
   TITLE -->|yes| PIN["Read Set: from pinned prompt"]
-  PIN -->|no set| NOSET["DM admin:<br/>no set found"]
+  PIN -->|no set| NOSET["DM reactor:<br/>no set found"]
   PIN -->|found| SL["Accept → secret lair channel"]
   VETO --> ACC["Mandatory Hellfall postcard<br/>(Hellfall uploads GCS)"]
   SL --> ACC
@@ -190,7 +188,7 @@ flowchart TD
 | **Missing image**     | No attachment                     | None (silent ignore)                         | Kept      |
 | **Valid submission**  | Attachment + card name on first line | 👍👎 + public discussion thread (card name) | Kept      |
 | **Missing card name** | Attachment present, empty/whitespace first line | Scube lair discussion channel: include card name + image returned | Deleted   |
-| **Missing set (gold)** | Admin 🥇, no pin or unparsable `Set:` on first pin | DM to admin | Kept      |
+| **Missing set (gold)** | Admin/Vizier 🥇, no pin or unparsable `Set:` on first pin | DM to reactor | Kept      |
 
 ---
 

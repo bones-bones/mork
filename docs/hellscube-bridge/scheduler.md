@@ -9,8 +9,7 @@ Devvit [Scheduler](https://developers.reddit.com/docs/capabilities/server/schedu
 | **Task**      | `card-of-the-day` in `devvit.json`                                                     |
 | **Cron**      | `0 10 * * *` (10:00 UTC daily)                                                         |
 | **Handler**   | `POST /internal/scheduler/card-of-the-day`                                             |
-| **Source**    | Hellfall `GET /api/cards/search?q=set:HC6 unique:prints` (same as Lifecycle.py)        |
-| **API base**  | Global setting `hellfallApiUrl` (default `https://api.skeleton.club`)                  |
+| **Source**    | Bundled HC6 unique-prints JSON (`mork-devvit/src/server/data/hc6-unique-prints.json`)  |
 | **Flair**     | Global app setting `officialHcRedditFlair`                                             |
 | **Card pick** | Search result order, index `726 - days_since(2025-11-26)`                              |
 | **Dedup**     | Redis key `cotd:lastDate` (UTC `YYYY-MM-DD`)                                           |
@@ -18,16 +17,17 @@ Devvit [Scheduler](https://developers.reddit.com/docs/capabilities/server/schedu
 
 Implementation: `mork-devvit/src/server/cardOfTheDay.ts`.
 
+The card list is baked into the app so Devvit does not need an HTTP fetch of Hellfall (`api.skeleton.club` is not Reddit-allowlisted) or the old GCS snapshot. Re-publish when regenerating the JSON (e.g. after HC6 prints change, or when appending HC7).
+
 ## Feature flag (Devvit vs Lifecycle)
 
 | Switch                     | Where                                                    | Devvit path                      |
 | -------------------------- | -------------------------------------------------------- | -------------------------------- |
 | `REDDIT_COTD_VIA_DEVVIT=1` | VM `.env` (Discord bot)                                  | Skips `Lifecycle.py` hour-10 job |
 | `cardOfTheDayViaDevvit`    | hellscube-bridge **global** app setting (default `true`) | Scheduler actually posts         |
-| `hellfallApiUrl`           | **CLI** `devvit settings set` (global)                   | Hellfall API base (optional)     |
 | `officialHcRedditFlair`    | **CLI** `devvit settings set` (global)                   | Official HC flair UUID           |
 
-**Legacy path** (Google Sheets + asyncpraw): leave flags off/default.
+**Legacy path** (asyncpraw from Hellfall search): leave flags off/default.
 
 ### Global settings (CLI)
 
@@ -35,7 +35,6 @@ Implementation: `mork-devvit/src/server/cardOfTheDay.ts`.
 
 ```bash
 cd mork-devvit
-npx devvit settings set hellfallApiUrl   # optional; defaults to https://api.skeleton.club
 npx devvit settings set officialHcRedditFlair
 ```
 
@@ -68,7 +67,6 @@ npx devvit settings set cardOfTheDayViaDevvit   # → false
 
 ### Deploy checklist
 
-1. `npm run deploy` / publish updated app
-2. App installed on r/HellsCube
-3. HTTP fetch domains approved: `api.skeleton.club`, `storage.googleapis.com`, `discord.com`
-4. Set flags per tables above before the next 10:00 UTC window
+1. `npm run launch` / publish updated app (upload alone is not enough for r/HellsCube)
+2. `npx devvit install r/HellsCube hellscube-bridge@latest`
+3. Set flags per tables above before the next 10:00 UTC tick

@@ -25,7 +25,7 @@ from discord.utils import get
 from dotenv import load_dotenv
 
 import hc_constants
-from accept_card import accept_card
+from accept_card import accept_card, intake_veto_poll_message
 from check_submissions import check_submissions
 from cogs.lifecycle.check_reddit import check_reddit
 from cogs.lifecycle.post_daily_submissions import (
@@ -46,7 +46,12 @@ from deferred_reddit import (
     list_pending_deferred_posts,
     process_deferred_reddit_posts,
 )
-from get_card_message import get_card_message, parseCardNameAndAuthor, submission_card_name
+from get_card_message import (
+    get_card_message,
+    oversized_card_image_message,
+    parseCardNameAndAuthor,
+    submission_card_name,
+)
 from get_veto_polls_results import (
     VetoPollResults,
     get_veto_polls_results,
@@ -60,10 +65,13 @@ from getters import (
     # getVetoDiscussionChannel,
     getVetoHellpitsChannel,
 )
-from handle_veto_post import handle_veto_post
+from handle_veto_post import (
+    hcid_from_veto_poll_thread,
+    parse_hellpit_thread_id_from_veto_poll_messages,
+)
 from hellfall_fetcher import cardsExist, getExactCard, getSearchFromServer
 from image_response_filename import filename_from_image_response
-from is_admin import can_instaerrata, is_admin, is_veto
+from is_admin import can_instaerrata, can_scube_lair_medal, is_admin, is_veto
 from is_mork import is_mork, is_reddit_mirror_author
 from post_card_images import post_card_images
 from reddit_devvit import (
@@ -85,6 +93,7 @@ from shared_vars import googleClient, intents
 from submissions.check_masterpiece_submissions import check_masterpiece_submissions
 from submissions.intake_submission import intake_submission_post
 from submissions.token_submissions import checkTokenSubmissions
+from utils import attachment_to_file_with_retry
 
 load_dotenv()
 
@@ -144,7 +153,7 @@ def card_list_channel_for_set(cardset: str) -> int:
 
 async def _check_errata_veto_threshold(bot: commands.Bot):
     """If a message in the errata channel has upvotes - downvotes >= ERRATA_VETO_THRESHOLD,
-    add a checkmark and post it to veto-polls with 'Errata:' prefix, then run handle_veto_post.
+    add a checkmark and post it to veto-polls with 'Errata:' prefix, then intake (no postcard until compile).
     """
 
     channel = cast(TextChannel, bot.get_channel(hc_constants.ERRATA_SUBMISSIONS))
@@ -195,14 +204,18 @@ async def _check_errata_veto_threshold(bot: commands.Bot):
                     content=veto_content,
                     file=discord.File(data, filename),
                 )
-                veto_poll_thread = await handle_veto_post(
-                    message=veto_message,
-                    bot=bot,
+                await intake_veto_poll_message(
+                    bot,
+                    veto_message,
                     veto_council=hc_constants.VETO_COUNCIL,
+                    skip_postcard=True,
                 )
+                guild = cast(Guild, veto_message.guild)
+
+                thread = cast(Thread | None, guild.get_channel_or_thread(veto_message.id))
                 errata_body = "\n".join(parts[1:]).strip()
-                if errata_body:
-                    await veto_poll_thread.send(errata_body)
+                if thread and errata_body:
+                    await thread.send(errata_body)
 
             except Exception:
                 print("errata veto threshold:")
@@ -391,6 +404,14 @@ class LifecycleCog(commands.Cog):
                 copy_of_file_for_veto_channel = await attachment_reference.to_file()
                 copy2 = await attachment_reference.to_file()
                 if copy_of_file_for_veto_channel and copy2:
+                    resubmit_hcid: str | None = None
+                    og_thread = cast(
+                        Thread | None,
+                        guild.get_channel_or_thread(ogMessage.id),
+                    )
+                    if og_thread:
+                        resubmit_hcid = await hcid_from_veto_poll_thread(og_thread)
+
                     vetoChannel = getVetoChannel(bot=self.bot)
                     vetoEntry = await vetoChannel.send(
                         content=first_message.content,
@@ -398,20 +419,16 @@ class LifecycleCog(commands.Cog):
                     )
 
                     veto_council_to_notify = hc_constants.VETO_COUNCIL
-                    # (
-                    #     hc_constants.VETO_COUNCIL_PORTAL
-                    #     if get(ogMessage.reactions, emoji=hc_constants.CLOCK)
-                    #     else (
-                    #         hc_constants.VETO_COUNCIL_2
-                    #         if get(ogMessage.reactions, emoji=hc_constants.WOLF)
-                    #         else None
-                    #     )
-                    # )
-                    await handle_veto_post(
-                        message=vetoEntry,
-                        bot=self.bot,
-                        veto_council=veto_council_to_notify,
-                    )
+                    try:
+                        await intake_veto_poll_message(
+                            self.bot,
+                            vetoEntry,
+                            veto_council=veto_council_to_notify,
+                            existing_hcid=resubmit_hcid,
+                        )
+                    except Exception as e:
+                        print(f"hellpit resubmit intake_veto_poll_message failed: {e}")
+                        return
                     await ogMessage.add_reaction(hc_constants.DELETE)
                     errata_submissions_channel = getErrataTrackingChannel(bot=self.bot)
                     errata_submission_message = await errata_submissions_channel.send(
@@ -419,39 +436,7 @@ class LifecycleCog(commands.Cog):
                     )
                     await errata_submission_message.add_reaction("☑️")
 
-        # The sneaky errata case for HC8
-        if (
-            reaction.emoji.id == hc_constants.SYMBOL_UNTAP
-            and reaction.user_id == hc_constants.TRUSTED_USER
-        ):
-            file = await message.attachments[0].to_file()
-            acceptanceMessage = message.content
-            # consider putting most of this into accept_card
-            dbname, card_author = parseCardNameAndAuthor(acceptanceMessage)
-            resolvedName = dbname if dbname != "" else "Crazy card with no name"
-            resolvedAuthor = card_author if card_author != "" else "no author"
-            cardMessage = f"**{resolvedName}** by **{resolvedAuthor}**"
-
-            set_to_add_to = "HC8.1"
-
-            channel_to_add_to = hc_constants.HC_EIGHT_LIST
-
-            await accept_card(
-                bot=self.bot,
-                file=file,
-                cardMessage=cardMessage,
-                cardName=dbname,
-                authorName=card_author,
-                message_set_id=set_to_add_to,
-                channelIdForCard=channel_to_add_to,
-            )
-
-            await message.add_reaction(hc_constants.ACCEPT)
-            thread = cast(Thread, guild.get_channel_or_thread(message.id))
-            if thread:
-                await thread.edit(archived=True)
-
-        # Scube Lair: admin medal reactions accept cards into set card lists
+        # Scube Lair: admin/Vizier medal reactions accept cards into set card lists
         if reaction.channel_id == hc_constants.SCUBE_LAIR_SUBMISSION_CHANNEL and str(
             reaction.emoji
         ) in (hc_constants.SCLAIR_FIRST_PLACE, hc_constants.SCLAIR_SECOND_PLACE):
@@ -466,7 +451,7 @@ class LifecycleCog(commands.Cog):
                     member = await guild.fetch_member(reaction.user_id)
                 except discord.NotFound:
                     return
-            if not is_admin(cast(Member, member)):
+            if not can_scube_lair_medal(cast(Member, member)):
                 return
             if get(message.reactions, emoji=hc_constants.ACCEPT):
                 return
@@ -496,7 +481,7 @@ class LifecycleCog(commands.Cog):
                 else hc_constants.SECRET_LAIR
             )
 
-            file = await message.attachments[0].to_file()
+            file = await attachment_to_file_with_retry(message.attachments[0])
             dbname, card_author = card_name_and_author_from_scube_lair_message(
                 message.content, message.author.name
             )
@@ -513,7 +498,6 @@ class LifecycleCog(commands.Cog):
                 message_set_id=message_set_id,
                 channelIdForCard=list_channel,
                 wasVetoed=wasVetoed,
-                require_hellfall_postcard=True,
             )
             await message.add_reaction(hc_constants.ACCEPT)
             return
@@ -611,6 +595,13 @@ class LifecycleCog(commands.Cog):
             case hc_constants.SCUBE_LAIR_SUBMISSION_CHANNEL:
                 if len(message.attachments) == 0:
                     return
+                oversized_msg = oversized_card_image_message(
+                    message.author.id, message.attachments[0].size
+                )
+                if oversized_msg:
+                    await getScubeLairDiscussionChannel(self.bot).send(oversized_msg)
+                    await message.delete()
+                    return
                 if not submission_card_name(message.content):
                     discussionChannel = getScubeLairDiscussionChannel(self.bot)
                     file = await message.attachments[0].to_file()
@@ -676,6 +667,13 @@ class LifecycleCog(commands.Cog):
             case hc_constants.TOKEN_SUBMISSIONS:
                 if len(message.attachments) == 0:
                     return
+                oversized_msg = oversized_card_image_message(
+                    message.author.id, message.attachments[0].size
+                )
+                if oversized_msg:
+                    await getSubmissionDiscussionChannel(self.bot).send(oversized_msg)
+                    await message.delete()
+                    return
                 wholeMessage = message.content.split("\n")
                 submissionDiscussion = getSubmissionDiscussionChannel(self.bot)
                 if len(wholeMessage) != 2:
@@ -703,7 +701,12 @@ class LifecycleCog(commands.Cog):
                 await message.delete()
 
             case hc_constants.VETO_POLLS_CHANNEL:
-                await handle_veto_post(message=message, bot=self.bot, veto_council=None)
+                if not message.attachments:
+                    return
+                try:
+                    await intake_veto_poll_message(self.bot, message, veto_council=None)
+                except Exception as e:
+                    print(f"human veto poll intake failed: {e}")
 
             case hc_constants.MODWORK_REQUEST_CHANNEL:
                 text = (message.content or "").strip()
@@ -933,7 +936,7 @@ class LifecycleCog(commands.Cog):
 
         for messageEntry in acceptedCardMessages:
             print(f"cvA processing {messageEntry.content}")
-            file = await messageEntry.attachments[0].to_file()
+            file = await attachment_to_file_with_retry(messageEntry.attachments[0])
             acceptanceMessage = messageEntry.content
             # consider putting most of this into accept_card
             # errata format: first line "cardname by author", second line "Errata: card_id"
@@ -965,6 +968,14 @@ class LifecycleCog(commands.Cog):
                     acceptanceMessage
                 )
 
+            poll_thread = cast(
+                Thread | None,
+                guild.get_channel_or_thread(messageEntry.id),
+            )
+            existing_hcid = None
+            if poll_thread:
+                existing_hcid = await hcid_from_veto_poll_thread(poll_thread)
+
             await accept_card(
                 bot=self.bot,
                 file=file,
@@ -977,6 +988,7 @@ class LifecycleCog(commands.Cog):
                 errataId=errata_id,
                 skip_reddit=skip_reddit,
                 deferred_reddit_dir=deferred_reddit_dir,
+                existing_hcid=existing_hcid,
             )
 
             await messageEntry.add_reaction(hc_constants.ACCEPT)
@@ -985,7 +997,7 @@ class LifecycleCog(commands.Cog):
                 await thread.edit(archived=True)
 
         for messageEntry in vetoCardMessages:
-            file = await messageEntry.attachments[0].to_file()
+            file = await attachment_to_file_with_retry(messageEntry.attachments[0])
 
             print(f"cvV processing {messageEntry.content}")
 
@@ -1002,6 +1014,14 @@ class LifecycleCog(commands.Cog):
 
             vetoedCards.append(get_card_message(messageEntry.content))
 
+            existing_hcid = None
+            poll_thread = cast(
+                Thread | None,
+                guild.get_channel_or_thread(messageEntry.id),
+            )
+            if poll_thread:
+                existing_hcid = await hcid_from_veto_poll_thread(poll_thread)
+
             await accept_card(
                 bot=self.bot,
                 file=file,
@@ -1013,6 +1033,7 @@ class LifecycleCog(commands.Cog):
                 wasVetoed=True,
                 skip_reddit=skip_reddit,
                 deferred_reddit_dir=deferred_reddit_dir,
+                existing_hcid=existing_hcid,
             )
 
             await messageEntry.add_reaction(hc_constants.ACCEPT)  # see ./README.md
@@ -1036,9 +1057,14 @@ class LifecycleCog(commands.Cog):
 
                     if thread:
                         print(f"cvP thread found: {thread.id}")
-                        thread_messages = thread.history(oldest_first=True, limit=2)
-                        thread_messages = [tm async for tm in thread_messages]
-                        hellpit_target = int(thread_messages[1].content.split("/").pop())
+                        threadMessages = [
+                            tm async for tm in thread.history(oldest_first=True, limit=10)
+                        ]
+                        hellpit_target = parse_hellpit_thread_id_from_veto_poll_messages(
+                            [tm.content for tm in threadMessages]
+                        )
+                        if hellpit_target is None:
+                            raise ValueError("no hellpit jump URL in veto-poll thread")
                         hellpit_thread = cast(Thread, guild.get_channel_or_thread(hellpit_target))
                         newest_message = await anext(hellpit_thread.history(limit=1))
                         threadMessageAge = timeNow - newest_message.created_at
@@ -1128,6 +1154,11 @@ class LifecycleCog(commands.Cog):
 
         file = ctx.message.attachments[0]
 
+        oversized_msg = oversized_card_image_message(ctx.author.id, file.size)
+        if oversized_msg:
+            await ctx.send(oversized_msg)
+            return
+
         if not file.content_type or not file.content_type.startswith("image/"):
             await ctx.send("The attached file must be an image.")
             return
@@ -1152,7 +1183,7 @@ class LifecycleCog(commands.Cog):
 
         await accept_card(
             bot=self.bot,
-            file=await file.to_file(),
+            file=await attachment_to_file_with_retry(file),
             cardMessage=cardMessage,
             cardName=dbname,
             authorName=card_author,
