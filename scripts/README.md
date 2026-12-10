@@ -25,19 +25,14 @@ Each script starts with `import mork_repo_root`, which adds the repo root to `sy
 | `data/printable_qa_labels.json` | Human verdicts and notes for benchmark / harness ids |
 | `upload_fixed_fuckups_to_gcs.py` | Printable Fuckups fixed files → GCS + ``Is good?`` = ``Y - Fixed`` |
 | `bonus.py` | Small ad-hoc sheet range dump (edit indices in file as needed) |
-| `sync_hellfall_ids_to_ba.py` | Hellfall JSON ``id`` → **unapproved**: `Database (Unapproved)` col **BB**, `Tokens Database (Unapproved)` col **L** (headers: UUID) |
-| `sync_hellfall_oracle_ids.py` | Hellfall JSON ``oracle_id`` → **unapproved**: cards col **BC**, tokens col **M** (headers: Oracle ID) |
-| `sync_tags_to_unapproved.py` | [Hellfall catalog](https://storage.googleapis.com/hellfall-489004-hellfall-catalog/catalog.json) `base_tags` → `Database (Unapproved)` col **V** (keeps all sheet tags; adds missing set tags only; `--overwrite` to replace) |
+| `sync_hellfall_catalog_to_sheets.py` | Hellfall catalog → **unapproved** sheets only (`Database (Unapproved)`, `Tokens Database (Unapproved)`). Default dry-run; `--apply` fills empty cells, replaces set codes, merges tags (col **V**). |
 
 ```bash
-python scripts/sync_hellfall_ids_to_ba.py --dry-run
-python scripts/sync_hellfall_ids_to_ba.py --limit 5
-python scripts/sync_hellfall_oracle_ids.py --dry-run
-python scripts/sync_hellfall_oracle_ids.py --limit 5
-python scripts/sync_hellfall_oracle_ids.py
-python scripts/sync_tags_to_unapproved.py --dry-run
-python scripts/sync_tags_to_unapproved.py --limit 50
-python scripts/sync_tags_to_unapproved.py
+python scripts/sync_hellfall_catalog_to_sheets.py
+python scripts/sync_hellfall_catalog_to_sheets.py --limit 50          # scan first 50 rows only
+python scripts/sync_hellfall_catalog_to_sheets.py --max-diffs 20       # first 20 rows that actually differ
+python scripts/sync_hellfall_catalog_to_sheets.py --tabs unapproved
+python scripts/sync_hellfall_catalog_to_sheets.py --apply
 ```
 
 
