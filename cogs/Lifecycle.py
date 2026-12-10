@@ -974,10 +974,6 @@ class LifecycleCog(commands.Cog):
             if poll_thread:
                 existing_hcid = await hcid_from_veto_poll_thread(poll_thread)
 
-            errata_id_for_accept = errata_id
-            if errata_id and existing_hcid:
-                errata_id_for_accept = None
-
             await accept_card(
                 bot=self.bot,
                 file=file,
@@ -987,7 +983,7 @@ class LifecycleCog(commands.Cog):
                 message_set_id=set_to_add_to,
                 channelIdForCard=channel_to_add_to,
                 errata=errata_id is not None,
-                errataId=errata_id_for_accept,
+                errataId=errata_id,
                 skip_reddit=skip_reddit,
                 deferred_reddit_dir=deferred_reddit_dir,
                 existing_hcid=existing_hcid,
