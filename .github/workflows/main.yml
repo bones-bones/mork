@@ -46,7 +46,7 @@ jobs:
             git log -1 --oneline
 
             if [ -f requirements.txt ]; then
-              pip3 install -r requirements.txt --break-system-packages
+              /home/runner/.local/bin/uv pip install --no-cache --python /home/runner/.venv/bin/python -r requirements.txt
             fi
 
 
