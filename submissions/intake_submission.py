@@ -100,9 +100,7 @@ async def intake_submission_post(
         )
 
     file = await message.attachments[0].to_file()
-    # Temporary test: LLLLLL submissions skip the community poll and promote at intake.
-    auto_promote = reasonable_card() or message.author.id == hc_constants.LLLLLL
-    if auto_promote:
+    if reasonable_card():
         acceptedChannel = getSubmissionDiscussionChannel(bot)
         logChannel = getMorkSubmissionsLoggingChannel(bot)
         acceptContent = f"{card_name} by {author} was accepted"
@@ -123,14 +121,15 @@ async def intake_submission_post(
                 vc_mention_user_ids=config.vc_mention_user_ids,
             )
         except Exception as e:
-            print(f"auto_promote promote_from_submissions failed: {e}")
+            print(f"reasonable_card promote_from_submissions failed: {e}")
             return
         copy2 = discord.File(
             fp=io.BytesIO(attachment_data),
             filename=attachment_filename,
         )
-        magic_reason = "llllll" if message.author.id == hc_constants.LLLLLL else "true"
-        logContent = f"{acceptContent}, message id: {message.id}, upvotes: 0, downvotes: 0, magic: {magic_reason}"
+        logContent = (
+            f"{acceptContent}, message id: {message.id}, upvotes: 0, downvotes: 0, magic: true"
+        )
         await acceptedChannel.send(content=f"✨✨ {acceptContent} ✨✨")
         await acceptedChannel.send(content="", file=file)
         await logChannel.send(content=logContent, file=copy2)
