@@ -166,6 +166,51 @@ class PostAcceptViaDevvitTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(call_kwargs["headers"]["Accept"], "application/json")
 
+    async def test_treats_async_image_creation_502_as_success(self):
+        env = {
+            "DEVVIT_POST_CARD_URL": EXTERNAL_URL,
+            "DEVVIT_POST_CARD_SECRET": MANAGED_TOKEN,
+        }
+
+        mock_resp = AsyncMock()
+        mock_resp.status = 502
+        mock_resp.json = AsyncMock(
+            return_value={
+                "ok": False,
+                "error": (
+                    "Image post type with https://storage.googleapis.com/bucket/card.png "
+                    "is being created asynchronously and should be updated in the subreddit soon."
+                ),
+            }
+        )
+
+        mock_post_cm = AsyncMock()
+        mock_post_cm.__aenter__.return_value = mock_resp
+        mock_post_cm.__aexit__.return_value = False
+
+        mock_session = MagicMock()
+        mock_session.post.return_value = mock_post_cm
+
+        mock_session_cm = AsyncMock()
+        mock_session_cm.__aenter__.return_value = mock_session
+        mock_session_cm.__aexit__.return_value = False
+
+        with (
+            patch.dict(os.environ, env, clear=False),
+            patch(
+                "reddit_devvit.aiohttp.ClientSession",
+                return_value=mock_session_cm,
+            ),
+        ):
+            result = await post_accept_via_devvit(
+                title="Card was accepted into SOH",
+                image_url="https://storage.googleapis.com/bucket/card.png",
+                flair_id="flair-id",
+            )
+
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["async"])
+
 
 class PostReplyViaDevvitTests(unittest.IsolatedAsyncioTestCase):
     async def test_posts_reply_payload(self):

@@ -43,16 +43,27 @@ export async function submitImagePost(
     '',
   );
 
-  const post = await reddit.submitPost({
-    subredditName,
-    title,
-    kind: 'image',
-    imageUrls: [imageUrl],
-    flairId: input.flairId?.trim() || undefined,
-    runAs: 'APP',
-  });
+  try {
+    const post = await reddit.submitPost({
+      subredditName,
+      title,
+      kind: 'image',
+      imageUrls: [imageUrl],
+      flairId: input.flairId?.trim() || undefined,
+      runAs: 'APP',
+    });
 
-  return { postId: post.id, permalink: post.permalink };
+    return { postId: post.id, permalink: post.permalink };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    // Reddit throws this after accepting an async image upload; treating it as
+    // failure causes 502s and triggers Mork's asyncpraw fallback (double-posting).
+    if (message.includes('is being created asynchronously')) {
+      console.log('submitPost accepted asynchronously:', message);
+      return { postId: '', permalink: '' };
+    }
+    throw error;
+  }
 }
 
 export async function handlePostCard(body: PostCardRequest): Promise<{
