@@ -127,7 +127,7 @@ def card_list_channel_for_set(cardset: str) -> int:
             return hc_constants.SIX_ZERO_CARD_LIST
         case "hc6.1":
             return hc_constants.SIX_ONE_CARD_LIST
-        case "hcc":
+        case "hck":
             return hc_constants.PORTAL_LIST
         case "hcp":
             return hc_constants.HC_POSSE_CARD_LIST
