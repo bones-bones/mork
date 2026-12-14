@@ -153,6 +153,10 @@ async def _post_devvit_external(endpoint: str, payload: dict) -> dict:
         body = await resp.json(content_type=None)
         if resp.status >= 400:
             error = body.get("error") if isinstance(body, dict) else body
+            # Older mork-devvit deploys return 502 when Reddit accepts an image
+            # asynchronously; treat it as posted so callers don't double-post via asyncpraw.
+            if isinstance(error, str) and "is being created asynchronously" in error:
+                return {"ok": True, "async": True, "postId": "", "permalink": ""}
             raise RuntimeError(f"Devvit {endpoint} failed ({resp.status}): {error}")
         if not isinstance(body, dict) or not body.get("ok"):
             raise RuntimeError(f"Devvit {endpoint} returned unexpected body: {body}")
