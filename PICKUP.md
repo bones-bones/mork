@@ -23,4 +23,3 @@ See [migration-phases-tasks.md](docs/card-flows/migration-phases-tasks.md) (all 
 1. Smoke: promote → veto thread has `uuid:` + hellpit → compile accept → no duplicate Firestore doc
 2. Legacy veto poll without UUID → full `accept_card` still works
 3. Keep `SHEET_DUAL_WRITE=1` in prod until catalog parity verified, then consider `0`
-4. Temp test: LLLLLL `#submissions` posts auto-promote (same path as `reasonable_card`); log `magic: llllll`
