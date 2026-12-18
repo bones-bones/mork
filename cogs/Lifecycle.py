@@ -632,13 +632,12 @@ class LifecycleCog(commands.Cog):
                                 "neigh",
                                 "<:true:810608848385474571>",
                                 "¡ai caramba!",
-                                "<:understander:935277715718815834>"
+                                "<:understander:935277715718815834>",
                             ]
                         ),
                     ]
                 )
             )
-
 
         # Hello single coolest thing about python
         match message.channel.id:
