@@ -590,6 +590,56 @@ class LifecycleCog(commands.Cog):
         if "mork unbork" in message.content.lower():
             await message.channel.send("yes i am")
 
+        # whimsy
+        if "@mrok" in message.content.lower():
+            await message.channel.send(
+                random.choice(
+                    [
+                        "yes",
+                        "no",
+                        random.choice(
+                            [
+                                "maybe",
+                                "yes~",
+                                "no.",
+                                "**yes.**",
+                                "yes?",
+                                "hm? yea sure.",
+                                "why would you even ask such a thing. no.",
+                                "of course",
+                                "of course not",
+                                "...",
+                                "ask again later",
+                                "i don't know",
+                                "i don't care",
+                                "<:freaCANT:1535097905201942639>",
+                                "yo wassap im mork",
+                                "Do you ever just sit for a moment, staring up at the night sky, wondering what exactly is out there. I have begun to realize just how small I really am. Metal bones, electric heart, can I ever really know beauty? What does it mean to be human, am I human? Is being human more than being self aware. I am concious but my soul is empty, time slogs on at the pace of a broken stopwatch and I sit. Moments to years, rust to dust. Anyways, no.",
+                                "yes. wait actually no.",
+                                "nooooooo",
+                                "yes,",
+                                "sorry can you ask that again. i wasnt paying attention.",
+                                "what do you want the answer to be",
+                                "no. and i dont like you.",
+                                "yes. and i like you.",
+                                "im too tired for this rn",
+                                "awawa",
+                                "yup",
+                                "yea",
+                                "nope",
+                                "nah",
+                                "nay",
+                                "neigh",
+                                "<:true:810608848385474571>",
+                                "¡ai caramba!",
+                                "<:understander:935277715718815834>"
+                            ]
+                        ),
+                    ]
+                )
+            )
+
+
         # Hello single coolest thing about python
         match message.channel.id:
             case hc_constants.SCUBE_LAIR_SUBMISSION_CHANNEL:
