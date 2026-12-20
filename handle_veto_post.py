@@ -126,7 +126,9 @@ async def handle_veto_post(
     hellpits_channel = bot.get_channel(hc_constants.VETO_HELLPITS)
 
     hellpit_discussion_thread = await cast(discord.TextChannel, hellpits_channel).create_thread(
-        name=message.content[0:99], type=discord.ChannelType.private_thread
+        name=message.content[0:99],
+        type=discord.ChannelType.private_thread,
+        auto_archive_duration=4320,  # 3 days
     )
 
     await hellpit_discussion_thread.send(file=copy_for_discussion, content=message.content[0:99])
