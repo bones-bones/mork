@@ -165,7 +165,6 @@ class ProcessDeferredCatchupTests(unittest.IsolatedAsyncioTestCase):
             mock_praw.assert_awaited_once()
             self.assertFalse(os.path.exists(image_path))
 
-
     async def test_failure_deletes_image_and_cleans_up_batch(self):
         with tempfile.TemporaryDirectory() as tmp:
             image_path = self._seed_batch(tmp, image_url=None)
