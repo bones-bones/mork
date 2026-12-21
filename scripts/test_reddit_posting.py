@@ -26,7 +26,7 @@ class RedditTitleTests(unittest.TestCase):
             "**Secret Lair Card** by **Author**",
             "SCL.X",
         )
-        self.assertEqual(title, "Secret Lair Card by Author was accepted into SCL.X")
+        self.assertEqual(title, "Secret Lair Card by Author won SCL.X")
 
     def test_vetoed_uses_set_id(self):
         title = reddit_title_for_acceptance(
@@ -43,7 +43,7 @@ class RedditTitleTests(unittest.TestCase):
         )
         self.assertEqual(
             title,
-            "Æther Channel™ — {W}{U} by José was accepted into SCL.X",
+            "Æther Channel™ — {W}{U} by José won SCL.X",
         )
 
 
@@ -163,6 +163,24 @@ class ProcessDeferredCatchupTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(errors, [])
             mock_devvit.assert_not_awaited()
             mock_praw.assert_awaited_once()
+            self.assertFalse(os.path.exists(image_path))
+
+    async def test_unpostable_media_error_is_reported_not_counted_as_posted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image_path = self._seed_batch(tmp, image_url=None)
+
+            mock_praw = AsyncMock(side_effect=RuntimeError("Image is too large"))
+            with (
+                patch("deferred_reddit.DEFERRED_REDDIT_ROOT", tmp),
+                patch.dict(os.environ, {"REDDIT_DEFERRED_VIA_DEVVIT": "0"}, clear=False),
+                patch("deferred_reddit.post_to_reddit", mock_praw),
+            ):
+                posted, errors = await process_deferred_reddit_posts(1)
+
+            self.assertEqual(posted, 0)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("dropped", errors[0])
+            self.assertIn("card.png", errors[0])
             self.assertFalse(os.path.exists(image_path))
 
 
