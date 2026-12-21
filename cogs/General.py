@@ -48,6 +48,10 @@ class GeneralCog(commands.Cog):
         await ctx.send("¡chai caramba!")
 
     @commands.command()
+    async def marco(self, ctx: commands.Context):
+        await ctx.send("polo")
+
+    @commands.command()
     async def artrequest(self, ctx: commands.Context):
         await ctx.send("<@&819320922666041355>")
 
@@ -119,14 +123,12 @@ class GeneralCog(commands.Cog):
             return False
 
         member = cast(discord.Member, ctx.author)
-        is_admin = any(role.id == hc_constants.ADMIN for role in member.roles)
-        is_judge = any(role.id == hc_constants.JUDGES for role in member.roles)
-        allowed_judge_channel = ctx.channel.id in {
-            hc_constants.JUDGES_TOWER,
-            hc_constants.GAMEPLAY_RULES_ADVANCED,
+        allowed_roles = {
+            hc_constants.ADMIN,
+            hc_constants.JUDGES,
+            hc_constants.MORKSMITH,
         }
-
-        return is_admin or (is_judge and allowed_judge_channel)
+        return any(role.id in allowed_roles for role in member.roles)
 
     # allows admins and judges (in specific channels) to make mork say stuff. good for permanent announcements that will not be deleted if the user is hacked/leaves the server/is banned
     @commands.command(name="echo")
