@@ -217,13 +217,21 @@ async def process_deferred_reddit_posts(count: int) -> tuple[int, list[str]]:
                         flair_id=hc_constants.OFFICIAL_HC_REDDIT_FLAIR,
                     )
                     posted_via_devvit = True
+                    print(
+                        f"Deferred Reddit posted via devvit: "
+                        f"file={post.filename!r} title={title!r} batch={post.batch_dir!r}"
+                    )
                 except Exception as e:
                     print(
-                        "Devvit deferred post failed; falling back to asyncpraw:",
-                        e,
+                        f"Devvit deferred post failed for file={post.filename!r} "
+                        f"title={title!r}; falling back to asyncpraw: {e}"
                     )
             if not posted_via_devvit:
                 await _post_deferred_via_asyncpraw(post)
+                print(
+                    f"Deferred Reddit posted via asyncpraw: "
+                    f"file={post.filename!r} title={title!r} batch={post.batch_dir!r}"
+                )
             os.remove(post.image_path)
             posted += 1
             affected_batches.add(post.batch_dir)
@@ -233,10 +241,18 @@ async def process_deferred_reddit_posts(count: int) -> tuple[int, list[str]]:
                 or _is_reddit_media_upload_failed(e)
                 or _is_reddit_unsupported_media_type(e)
             ):
+                print(
+                    f"Deferred Reddit DROPPED (removing unpostable image): "
+                    f"file={post.filename!r} title={title!r} batch={post.batch_dir!r} error={e}"
+                )
                 os.remove(post.image_path)
-                posted += 1
                 affected_batches.add(post.batch_dir)
+                errors.append(f"{post.filename}: dropped ({e})")
             else:
+                print(
+                    f"Deferred Reddit FAILED (keeping image): "
+                    f"file={post.filename!r} title={title!r} batch={post.batch_dir!r} error={e}"
+                )
                 errors.append(f"{post.filename}: {e}")
 
     for batch_dir in affected_batches:
