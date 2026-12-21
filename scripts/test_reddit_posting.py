@@ -26,7 +26,7 @@ class RedditTitleTests(unittest.TestCase):
             "**Secret Lair Card** by **Author**",
             "SCL.X",
         )
-        self.assertEqual(title, "Secret Lair Card by Author was accepted into SCL.X")
+        self.assertEqual(title, "Secret Lair Card by Author won SCL.X")
 
     def test_vetoed_uses_set_id(self):
         title = reddit_title_for_acceptance(
@@ -43,7 +43,7 @@ class RedditTitleTests(unittest.TestCase):
         )
         self.assertEqual(
             title,
-            "Æther Channel™ — {W}{U} by José was accepted into SCL.X",
+            "Æther Channel™ — {W}{U} by José won SCL.X",
         )
 
 
