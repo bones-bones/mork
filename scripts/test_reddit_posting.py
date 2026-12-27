@@ -165,11 +165,12 @@ class ProcessDeferredCatchupTests(unittest.IsolatedAsyncioTestCase):
             mock_praw.assert_awaited_once()
             self.assertFalse(os.path.exists(image_path))
 
-    async def test_unpostable_media_error_is_reported_not_counted_as_posted(self):
+    async def test_failure_deletes_image_and_cleans_up_batch(self):
         with tempfile.TemporaryDirectory() as tmp:
             image_path = self._seed_batch(tmp, image_url=None)
+            batch_dir = os.path.dirname(image_path)
 
-            mock_praw = AsyncMock(side_effect=RuntimeError("Image is too large"))
+            mock_praw = AsyncMock(side_effect=RuntimeError("reddit API error"))
             with (
                 patch("deferred_reddit.DEFERRED_REDDIT_ROOT", tmp),
                 patch.dict(os.environ, {"REDDIT_DEFERRED_VIA_DEVVIT": "0"}, clear=False),
@@ -179,9 +180,9 @@ class ProcessDeferredCatchupTests(unittest.IsolatedAsyncioTestCase):
 
             self.assertEqual(posted, 0)
             self.assertEqual(len(errors), 1)
-            self.assertIn("dropped", errors[0])
-            self.assertIn("card.png", errors[0])
+            self.assertIn("card.png: reddit API error", errors[0])
             self.assertFalse(os.path.exists(image_path))
+            self.assertFalse(os.path.exists(batch_dir))
 
 
 if __name__ == "__main__":
