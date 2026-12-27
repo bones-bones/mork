@@ -205,17 +205,29 @@ async def process_deferred_reddit_posts(count: int) -> tuple[int, list[str]]:
                         flair_id=hc_constants.OFFICIAL_HC_REDDIT_FLAIR,
                     )
                     posted_via_devvit = True
+                    print(
+                        f"Deferred Reddit posted via devvit: "
+                        f"file={post.filename!r} title={title!r} batch={post.batch_dir!r}"
+                    )
                 except Exception as e:
                     print(
-                        "Devvit deferred post failed; falling back to asyncpraw:",
-                        e,
+                        f"Devvit deferred post failed for file={post.filename!r} "
+                        f"title={title!r}; falling back to asyncpraw: {e}"
                     )
             if not posted_via_devvit:
                 await _post_deferred_via_asyncpraw(post)
+                print(
+                    f"Deferred Reddit posted via asyncpraw: "
+                    f"file={post.filename!r} title={title!r} batch={post.batch_dir!r}"
+                )
             os.remove(post.image_path)
             posted += 1
             affected_batches.add(post.batch_dir)
         except Exception as e:
+            print(
+                f"Deferred Reddit FAILED (removing image): "
+                f"file={post.filename!r} title={title!r} batch={post.batch_dir!r} error={e}"
+            )
             if os.path.exists(post.image_path):
                 os.remove(post.image_path)
             affected_batches.add(post.batch_dir)
