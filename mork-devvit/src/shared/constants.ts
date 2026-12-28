@@ -15,7 +15,7 @@ export const DEFAULT_COTD_CARDS_URL =
 export const DEFAULT_CATALOG_URL = DEFAULT_COTD_CARDS_URL;
 
 /** @deprecated COTD no longer calls Hellfall search from Devvit. */
-export const DEFAULT_HELLFALL_API_URL = 'https://api.skeleton.club';
+export const DEFAULT_HELLFALL_API_URL = 'https://api.hellfall.skeleton.club';
 
 /** Matches `cogs/Lifecycle.py` card-of-the-day schedule. */
 export const COTD_START_DATE = '2025-11-26';
