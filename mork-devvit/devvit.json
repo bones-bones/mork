@@ -136,6 +136,7 @@
         "http": {
             "enable": true,
             "domains": [
+                "api.hellfall.skeleton.club",
                 "api.skeleton.club",
                 "storage.googleapis.com",
                 "discord.com"
